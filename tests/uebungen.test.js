@@ -140,7 +140,7 @@ function fortschrittsServer() {
     pruefe(await page.locator('.freischalten').count() === 0 && await page.locator('#karten').isVisible(), 'F: Freischaltung bleibt nach Neuladen');
     pruefe(await page.locator('.karte').count() === U0.karten.length, 'A: Anzahl Karten');
     pruefe(await page.locator('.schritt2:visible').count() === 0, 'A: Schritt 2 anfangs verborgen');
-    pruefe(await page.locator('.herz.voll').count() === 3, 'A: Teil 1 mit drei Herzen');
+    pruefe(await page.locator('.herz.voll').count() === 2, 'A: Teil 1 mit zwei Herzen');
     let ordnung = await reihenfolge(page);
     pruefe(ordnung.slice().sort((a, b) => a - b).join() === U0.karten.map(k => k.nummer).join(), 'A: Reihenfolge ist eine Mischung aller Karten');
     pruefe((await page.locator('.karte .nummer').allInnerTexts()).join() === '1,2,3,4,5,6,7,8,9,10', 'A: angezeigte Nummern laufen 1–10');
@@ -150,7 +150,7 @@ function fortschrittsServer() {
     const nr0 = ordnung[0], k0 = kartenDaten(nr0), el0 = karteNr(page, nr0);
     await el0.locator(`button[data-schritt="1"][data-kuerzel="${falsch1(k0)}"]`).click();
     pruefe((await el0.locator('.rueckmeldung').innerText()).includes('Tipp'), 'A: Tipp nach falscher Antwort in Schritt 1');
-    pruefe(await page.locator('.herz.voll').count() === 2, 'A: Fehler kostet ein Herz');
+    pruefe(await page.locator('.herz.voll').count() === 1, 'A: Fehler kostet ein Herz');
     // Schritt 1 richtig → Schritt 2 erscheint, Erklärung noch nicht
     await el0.locator(`button[data-schritt="1"][data-kuerzel="${[].concat(k0.richtig)[0]}"]`).click();
     pruefe(await el0.locator('.schritt2').isVisible(), 'A: nach Schritt 1 erscheint Schritt 2');
@@ -159,14 +159,12 @@ function fortschrittsServer() {
     // zweiter und dritter Fehler → keine Herzen mehr → Neustart nötig
     const falscheB = U0.zweiterSchritt.knoepfe.map(b => b.kuerzel).filter(x => ![].concat(k0.bedarf).includes(x));
     await el0.locator(`button[data-schritt="2"][data-kuerzel="${falscheB[0]}"]`).click();
-    pruefe(await page.locator('.herzen-weg').count() === 0, 'A: nach zwei Fehlern noch ein Herz');
-    await el0.locator(`button[data-schritt="2"][data-kuerzel="${falscheB[1]}"]`).click();
     pruefe(await page.locator('.herzen-weg').isVisible(), 'A: keine Herzen mehr → Hinweis erscheint');
     pruefe(await page.locator('.antwort:enabled').count() === 0, 'A: ohne Herzen keine Antworten mehr möglich');
     await page.reload();
     pruefe(await page.locator('.herzen-weg').isVisible(), 'A: Neuladen füllt die Herzen nicht auf');
     await page.click('#herzen-neu');
-    pruefe(await page.locator('.herzen-weg').count() === 0 && await page.locator('.herz.voll').count() === 3, 'A: Neustart mit drei Herzen');
+    pruefe(await page.locator('.herzen-weg').count() === 0 && await page.locator('.herz.voll').count() === 2, 'A: Neustart mit zwei Herzen');
     pruefe((await page.locator('#fortschritt-text').innerText()).startsWith('0 von') && await page.locator('.schritt2:visible').count() === 0, 'A: Neustart setzt alle Karten zurück');
 
     // alles richtig → Abschluss
@@ -204,7 +202,7 @@ function fortschrittsServer() {
     // mit genau einem Fehler geht es noch
     ordnung = await reihenfolge(page);
     for (const [i, nr] of ordnung.entries()) await loese(page, nr, i === 0 ? { fehler2: falsch2(kartenDaten(nr)) } : {});
-    pruefe(await page.locator('.herz.voll').count() === 2 && (await bereich.innerText()).includes('9 von 10'), 'A: mit einem Fehler fertig (zwei Herzen übrig, 9 von 10)');
+    pruefe(await page.locator('.herz.voll').count() === 1 && (await bereich.innerText()).includes('9 von 10'), 'A: mit einem Fehler fertig (ein Herz übrig, 9 von 10)');
 
     // ---- Teil 2: STAPEL auswendig ----
     const U2 = I[ID2];
@@ -212,23 +210,22 @@ function fortschrittsServer() {
     await page.waitForURL('**/' + ID2 + '.html');
     pruefe(await page.locator('.karte').count() === 6, 'A2: sechs Karten');
     pruefe(await page.locator('.hilfe').count() === 0, 'A2: keine STAPEL-Hilfe in Teil 2');
-    pruefe(await page.locator('.herz.voll').count() === 2, 'A2: zwei Herzen');
+    pruefe(await page.locator('.herz.voll').count() === 1, 'A2: ein Herz');
     pruefe((await page.locator('#anweisung').innerText()).includes('ohne'), 'A2: Hinweis „ohne auf dem AB nachzusehen“');
     const ord2 = await reihenfolge(page);
     const kA = U2.karten.find(k => k.nummer === ord2[0]), elA = karteNr(page, ord2[0]);
     const falschA = U2.knoepfe.map(b => b.kuerzel).filter(x => x !== kA.richtig);
     await elA.locator(`button[data-kuerzel="${falschA[0]}"]`).click();
     const rmA = await elA.locator('.rueckmeldung').innerText();
-    pruefe(rmA.includes('Noch nicht richtig') && !rmA.includes('Tipp'), 'A2: nach Fehler nur „nochmal versuchen“, kein Tipp');
-    pruefe(await page.locator('.herz.voll').count() === 1, 'A2: Fehler kostet ein Herz');
-    await elA.locator(`button[data-kuerzel="${kA.richtig}"]`).click();
-    pruefe((await elA.locator('.rueckmeldung').innerText()).includes(kA.richtig + ' wie'), 'A2: „Richtig! S wie …“');
-    const kB = U2.karten.find(k => k.nummer === ord2[1]), elB = karteNr(page, ord2[1]);
-    await elB.locator(`button[data-kuerzel="${U2.knoepfe.map(b => b.kuerzel).find(x => x !== kB.richtig)}"]`).click();
-    pruefe(await page.locator('.herzen-weg').isVisible() && (await page.locator('.herzen-weg').innerText()).includes('Teil 1 bleibt gelöst'), 'A2: keine Herzen mehr → nur Teil 2 von vorne');
+    pruefe(rmA.includes('Noch nicht richtig') && !rmA.includes('Tipp'), 'A2: nach Fehler kein Tipp');
+    pruefe(await page.locator('.herzen-weg').isVisible() && (await page.locator('.herzen-weg').innerText()).includes('Teil 1 bleibt gelöst'), 'A2: ein Fehler → nur Teil 2 von vorne');
     await page.click('#herzen-neu');
-    pruefe((await page.locator('#fortschritt-text').innerText()).startsWith('0 von 6') && await page.locator('.herz.voll').count() === 2, 'A2: Teil 2 neu mit zwei Herzen');
-    for (const nr of await reihenfolge(page)) {
+    pruefe((await page.locator('#fortschritt-text').innerText()).startsWith('0 von 6') && await page.locator('.herz.voll').count() === 1, 'A2: Teil 2 neu mit einem Herz');
+    const ord2b = await reihenfolge(page);
+    const kA2 = U2.karten.find(k => k.nummer === ord2b[0]);
+    await karteNr(page, ord2b[0]).locator(`button[data-kuerzel="${kA2.richtig}"]`).click();
+    pruefe((await karteNr(page, ord2b[0]).locator('.rueckmeldung').innerText()).includes(kA2.richtig + ' wie'), 'A2: „Richtig! S wie …“');
+    for (const nr of (await reihenfolge(page)).filter(n => n !== ord2b[0])) {
       const k = U2.karten.find(x => x.nummer === nr);
       await karteNr(page, nr).locator(`button[data-kuerzel="${k.richtig}"]`).click();
     }
@@ -318,10 +315,11 @@ function fortschrittsServer() {
     // Teil 2: drei Karten, eine davon mit Fehler
     await page.click('a.weiter-knopf');
     await page.waitForURL('**/' + ID2 + '.html');
+    await karteNr(page, 3).locator('button[data-kuerzel="S"]').click();
+    await page.click('#herzen-neu');
     for (const nr of [1, 2, 3]) {
-      const k = I[ID2].karten.find(x => x.nummer === nr), el = karteNr(page, nr);
-      if (nr === 3) await el.locator('button[data-kuerzel="S"]').click();
-      await el.locator(`button[data-kuerzel="${k.richtig}"]`).click();
+      const k = I[ID2].karten.find(x => x.nummer === nr);
+      await karteNr(page, nr).locator(`button[data-kuerzel="${k.richtig}"]`).click();
     }
     await page.waitForTimeout(200);
     const t2 = fs1.posts[fs1.posts.length - 1];

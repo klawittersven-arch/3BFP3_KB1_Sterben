@@ -10,8 +10,8 @@ Die SuS gelangen **nur über die QR-Codes** zu den Übungen. Die Startseite
 
 | Arbeitsblatt | Übung | Adresse (QR-Code in `qr/`) |
 |---|---|---|
-| AB „Sterbende Menschen begleiten – Was brauchen Menschen am Lebensende?“ | Für die Schnellen, **Teil 1**: Passt das zur Begleitung? – je Karte 1. Passt / Passt nicht, 2. welches Bedürfnis aus STAPEL; drei Herzen – nach Aufgabe 2 | `…/tb2ab1x.html` (QR-Code) |
-| | **Teil 2**: Können Sie STAPEL auswendig? – sechs Erläuterungen dem richtigen Buchstaben zuordnen, ohne Hilfe; zwei Herzen. Erst nach Teil 1 erreichbar (Knopf „Weiter zu Teil 2“), kein eigener QR-Code | `…/tb2ab1y.html` |
+| AB „Sterbende Menschen begleiten – Was brauchen Menschen am Lebensende?“ | Für die Schnellen, **Teil 1**: Passt das zur Begleitung? – je Karte 1. Passt / Passt nicht, 2. welches Bedürfnis aus STAPEL; zwei Herzen – nach Aufgabe 2 | `…/tb2ab1x.html` (QR-Code) |
+| | **Teil 2**: Können Sie STAPEL auswendig? – sechs Erläuterungen dem richtigen Buchstaben zuordnen, ohne Hilfe; ein Herz. Erst nach Teil 1 erreichbar (Knopf „Weiter zu Teil 2“), kein eigener QR-Code | `…/tb2ab1y.html` |
 
 **Lehrerseite (Beamer):** `https://klawittersven-arch.github.io/3BFP3_KB1_Sterben/lehrer-tb2-ab1.html#k=IHR-SCHLÜSSEL`
 (gleicher Schlüssel wie bei der Parkinson-App; ist er in diesem Browser schon gespeichert, reicht die Adresse ohne `#k=…`).
@@ -41,7 +41,7 @@ dieses Themenblocks.
   (Sperre und Freischaltung bleiben auch nach dem Neuladen bestehen).
 - **Zwei Schritte je Karte** (Wert `zweiterSchritt` in `docs/inhalte.js`): erst „Passt / Passt nicht“, dann das Bedürfnis aus
   STAPEL. Die Erklärung erscheint erst nach Schritt 2.
-- **Herzen gegen Durchklicken** (Wert `herzen`, Teil 1: 3, Teil 2: 2): Jeder Fehler kostet ein Herz. Sind alle Herzen weg, beginnt die
+- **Herzen gegen Durchklicken** (Wert `herzen`, Teil 1: 2, Teil 2: 1): Jeder Fehler kostet ein Herz. Sind alle Herzen weg, beginnt die
   Übung von vorne – in neuer, zufälliger Reihenfolge (Wert `mischen`); in Teil 2 nur Teil 2, Teil 1 bleibt gelöst. Neuladen füllt die Herzen nicht auf.
 - Die Lehrerseite zeigt Teil 1 und Teil 2 in zwei Spalten. Neustarts werden dort nicht angezeigt.
 - Erst wenn alle Karten gelöst sind, erscheinen „Übung abgeschlossen!“ und „Das Wichtigste in Kürze“. Wer einfach

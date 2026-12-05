@@ -104,7 +104,7 @@ var INHALTE = {
     ab: 'Bedürfnisse am Lebensende',
     raum: 'tb2-ab1',
     titel: 'Teil 1: Passt das zur Begleitung?',
-    anweisung: 'Lesen Sie jede Situation. **1.** Passt das Verhalten der Pflegekraft zur Begleitung sterbender Menschen? **2.** Um welches Bedürfnis aus STAPEL geht es? Achtung: Sie haben **drei Herzen** – bei jedem Fehler verlieren Sie eins.',
+    anweisung: 'Lesen Sie jede Situation. **1.** Passt das Verhalten der Pflegekraft zur Begleitung sterbender Menschen? **2.** Um welches Bedürfnis aus STAPEL geht es? Achtung: Sie haben nur **zwei Herzen** – bei jedem Fehler verlieren Sie eins.',
     knoepfe: [
       { kuerzel: 'P', text: 'Passt' },
       { kuerzel: 'N', text: 'Passt nicht' }
@@ -121,7 +121,7 @@ var INHALTE = {
       ],
       tipp: 'Lesen Sie die Situation noch einmal: Was ist dem Menschen hier wichtig? Die Hilfe oben zeigt alle sechs Bedürfnisse.'
     },
-    herzen: 3,
+    herzen: 2,
     mischen: true,
     weiter: { ziel: 'tb2ab1y', text: 'Weiter zu Teil 2 →' },
     freischalten: {
@@ -195,7 +195,7 @@ var INHALTE = {
     raum: 'tb2-ab1',
     titel: 'Teil 2: Können Sie STAPEL auswendig?',
     voraussetzung: 'tb2ab1x',
-    anweisung: '**Hinweis:** Lösen Sie die folgenden 6 Aufgaben, **ohne** auf dem AB nachzusehen. So prüfen Sie, ob Sie die Bedeutung von STAPEL schon auswendig können. Tippen Sie jeweils auf den passenden Buchstaben. Sie haben **zwei Herzen**.',
+    anweisung: '**Hinweis:** Lösen Sie die folgenden 6 Aufgaben, **ohne** auf dem AB nachzusehen. So prüfen Sie, ob Sie die Bedeutung von STAPEL schon auswendig können. Tippen Sie jeweils auf den passenden Buchstaben. Sie haben nur **ein Herz** – nach einem Fehler beginnt Teil 2 von vorne.',
     knoepfe: [
       { kuerzel: 'S', text: 'S' },
       { kuerzel: 'T', text: 'T' },
@@ -204,9 +204,9 @@ var INHALTE = {
       { kuerzel: 'E', text: 'E' },
       { kuerzel: 'L', text: 'L' }
     ],
-    herzen: 2,
+    herzen: 1,
     mischen: true,
-    herzenWegText: 'Sie haben {x} Fehler gemacht. Teil 2 beginnt von vorne – die Reihenfolge ändert sich. Teil 1 bleibt gelöst.',
+    herzenWegText: 'Das war leider falsch. Teil 2 beginnt von vorne – die Reihenfolge ändert sich. Teil 1 bleibt gelöst.',
     mindestens: 0,
     karten: [
       { nummer: 1, text: 'Viele Sterbende haben Angst vor Schmerzen oder Atemnot. Sie brauchen eine gute Behandlung ihrer Schmerzen und Beschwerden.', richtig: 'S',
