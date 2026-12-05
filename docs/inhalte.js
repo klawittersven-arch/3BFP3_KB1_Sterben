@@ -35,6 +35,7 @@
      mischen     – (optional) true: Karten bei jedem Start in zufälliger Reihenfolge
      weiter      – (optional) Knopf nach dem Lösen zur nächsten Übung: ziel (Kürzel) und text
      voraussetzung – (optional) Kürzel einer Übung, die vorher gelöst sein muss
+                  (voraussetzungText – optional eigener Hinweis, solange sie gesperrt ist)
      freischalten – (optional) vor der Übung die Lösungen einer Aufgabe vom Arbeitsblatt abfragen;
                    bei einem Fehler Sperre von sperreSekunden (verrät nicht, welcher Buchstabe falsch ist)
      herzenWegText – (optional) eigener Text, wenn alle Herzen weg sind
@@ -223,6 +224,35 @@ var INHALTE = {
         erklaerung: 'L wie **„Einen Beitrag für andere leisten“**' }
     ],
     merksatz: '**S**chmerzen und Beschwerden lindern · sich auf den **T**od vorbereiten können · das Leben **a**bschließen · als einzigartige **P**ersönlichkeit wahrgenommen werden · in **E**ntscheidungen eingebunden sein · einen Beitrag für andere **l**eisten.',
-    danach: 'Stark – Sie kennen STAPEL! Vergleichen Sie jetzt Ihre Maßnahmen aus **Aufgabe 2** auf dem AB noch einmal mit den Erklärungen aus Teil 1.'
+    weiter: { ziel: 'tb2ab1z', text: 'Weiter zu Teil 3 →' },
+    danach: 'Stark – Sie kennen STAPEL! Jetzt kommt **Teil 3**: ein Wortgitter mit Begriffen aus der Stunde.'
+  },
+
+  /* Teil 3: Wortgitter (eigene Programmdatei wortgitter.js).
+     woerter – GROSSBUCHSTABEN, Ä Ö Ü erlaubt, höchstens so lang wie das Gitter (groesse).
+     Das Handy baut bei jedem Start ein neues Gitter: je die Hälfte der Wörter von links nach rechts (→)
+     und von oben nach unten (↓), nichts rückwärts oder schräg; jedes Wort steht genau einmal darin. */
+  tb2ab1z: {
+    ab: 'Bedürfnisse am Lebensende',
+    raum: 'tb2-ab1',
+    typ: 'wortgitter',
+    titel: 'Teil 3: Wortgitter',
+    voraussetzung: 'tb2ab1y',
+    voraussetzungText: 'Bitte lösen Sie zuerst **Teil 1 und Teil 2**. Scannen Sie dazu den QR-Code auf Ihrem Arbeitsblatt.',
+    anweisung: 'Finden Sie die **16 Begriffe** aus der Stunde im Gitter. Die Wörter stehen nur **von links nach rechts (→)** oder **von oben nach unten (↓)**.',
+    markieren: '**So markieren Sie ein Wort:** über das Wort wischen – oder den ersten und den letzten Buchstaben antippen.',
+    groesse: 14,
+    woerter: ['PALLIATIV', 'KURATIV', 'LEBENSQUALITÄT', 'WÜRDE', 'AUTONOMIE', 'BEGLEITEN', 'HOSPIZ', 'SCHMERZEN',
+      'BESCHWERDEN', 'ENTSCHEIDUNG', 'PERSÖNLICHKEIT', 'ABSCHIED', 'RITUALE', 'TESTAMENT', 'ZUHÖREN', 'WÜNSCHE'],
+    // {x} = gefunden, {y} = Anzahl Wörter, {w} = Wort
+    fortschritt: '{x} von {y} gefunden',
+    gefundenText: 'Gefunden: {w}',
+    schonText: '{w} haben Sie schon gefunden.',
+    danebenText: 'Das ist kein gesuchtes Wort – versuchen Sie es noch einmal.',
+    anfangText: 'Anfang gewählt. Tippen Sie jetzt den **letzten Buchstaben** an.',
+    weiterTippenText: 'Noch kein gesuchtes Wort. Tippen Sie den letzten Buchstaben an – oder den ersten noch einmal, um neu zu beginnen.',
+    listeTitel: 'Diese Wörter sind versteckt:',
+    neuesGitter: 'Noch einmal mit neuem Gitter',
+    danach: 'Super – Sie haben alle 16 Begriffe gefunden! Vergleichen Sie jetzt Ihre Maßnahmen aus **Aufgabe 2** auf dem AB noch einmal mit den Erklärungen aus Teil 1.'
   }
 };

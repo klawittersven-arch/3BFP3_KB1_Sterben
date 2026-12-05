@@ -3,7 +3,10 @@ Aufruf: python3 werkzeuge/seiten_erzeugen.py   (nur nötig, wenn eine Übung daz
 from pathlib import Path
 
 DOCS = Path(__file__).resolve().parent.parent / "docs"
-IDS = ["tb2ab1x", "tb2ab1y"]
+IDS = ["tb2ab1x", "tb2ab1y", "tb2ab1z"]
+# Übungen mit eigener Programmdatei (sonst app.js)
+SKRIPT = {"tb2ab1z": "wortgitter.js"}
+KLASSE = {"tb2ab1z": "seite-gitter"}
 RAEUME = {"tb2-ab1": "Themenblock II – Bedürfnisse am Lebensende"}
 
 VORLAGE = """<!DOCTYPE html>
@@ -16,7 +19,7 @@ VORLAGE = """<!DOCTYPE html>
 <title>KB I – Sterben und Tod</title>
 <link rel="stylesheet" href="style.css">
 </head>
-<body data-uebung="{id}">
+<body data-uebung="{id}"{klasse}>
 <header class="kopf">
   <p class="kopfzeile" id="kopfzeile"></p>
   <h1 id="titel"></h1>
@@ -39,7 +42,7 @@ VORLAGE = """<!DOCTYPE html>
 <noscript><p class="inhalt">Bitte aktivieren Sie JavaScript, um die Übung zu bearbeiten.</p></noscript>
 <script src="einstellungen.js"></script>
 <script src="inhalte.js"></script>
-<script src="app.js"></script>
+<script src="{skript}"></script>
 </body>
 </html>
 """
@@ -69,7 +72,9 @@ LEHRER = """<!DOCTYPE html>
 """
 
 for i in IDS:
-    (DOCS / f"{i}.html").write_text(VORLAGE.replace("{id}", i), encoding="utf-8")
+    klasse = f' class="{KLASSE[i]}"' if i in KLASSE else ""
+    seite = VORLAGE.replace("{id}", i).replace("{klasse}", klasse).replace("{skript}", SKRIPT.get(i, "app.js"))
+    (DOCS / f"{i}.html").write_text(seite, encoding="utf-8")
 for raum, titel in RAEUME.items():
     (DOCS / f"lehrer-{raum}.html").write_text(LEHRER.replace("{raum}", raum).replace("{titel}", titel), encoding="utf-8")
 print("ok:", ", ".join(IDS), "+ Lehrerseiten", ", ".join(RAEUME))

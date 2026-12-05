@@ -211,3 +211,40 @@ a { color: var(--petrol); }
 .frei-meldung { margin: 12px 0 0; padding: 10px 12px; border-radius: 8px; background: #fff; border-left: 6px solid var(--petrol); }
 .frei-meldung.falsch { background: var(--bernstein-hell); border-left-color: var(--bernstein-rand); color: var(--bernstein); }
 .frei-uhr { display: inline-block; margin-top: 6px; font-size: 19px; }
+
+/* ---------- Teil 3: Wortgitter ---------- */
+.seite-gitter .inhalt { padding-left: 8px; padding-right: 8px; }
+.seite-gitter .anweisung, .seite-gitter .name-zeile, .seite-gitter .gitter-hinweis { margin-left: 6px; margin-right: 6px; }
+.gitter-hinweis { margin: 0 0 10px; font-size: 16px; color: #3D5257; }
+.gitter {
+  display: grid; grid-template-columns: repeat(var(--n), 1fr);
+  width: 100%; max-width: 560px; margin: 0 auto;
+  border: 2px solid var(--petrol); border-radius: 8px; overflow: hidden; background: #fff;
+  touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+}
+.zelle {
+  aspect-ratio: 1 / 1; display: flex; align-items: center; justify-content: center;
+  font-weight: 700; font-size: clamp(13px, 4.3vw, 24px); line-height: 1; color: var(--text);
+  border-right: 1px solid #E1EAEC; border-bottom: 1px solid #E1EAEC; cursor: pointer;
+  transition: background-color .15s;
+}
+.zelle.gefunden { background: #CDEBD5; color: var(--gruen); }
+.zelle.auswahl { background: #BFDDE3; color: var(--dunkelpetrol); }
+.zelle.anfang { background: var(--petrol); color: #fff; }
+.zelle.daneben { background: #F6D2CC; color: #8A2A1B; }
+.zelle.neu { animation: aufleuchten .7s; }
+@keyframes aufleuchten { 0% { background: #7FCB93; } 100% { background: #CDEBD5; } }
+@media (prefers-reduced-motion: reduce) { .zelle.neu { animation: none; } .zelle { transition: none; } }
+.gitter.fertig .zelle { cursor: default; }
+.gitter-meldung { min-height: 1.5em; margin: 10px 6px 4px; font-size: 17px; font-weight: 600; color: var(--dunkelpetrol); }
+.gitter-meldung.richtig { color: var(--gruen); }
+.gitter-meldung.falsch { color: var(--bernstein); }
+.wortliste-titel { margin: 12px 6px 6px; font-size: 18px; color: var(--dunkelpetrol); }
+.wortliste { list-style: none; margin: 0 6px; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.wortliste li {
+  display: inline-flex; align-items: center; gap: 4px; padding: 5px 9px; border-radius: 16px;
+  border: 2px solid var(--rand); background: #fff; font-weight: 700; font-size: 15px; white-space: nowrap;
+}
+.haken-zeichen:empty { display: none; }
+.wortliste li.gefunden { border-color: var(--gruen); background: var(--gruen-hell); color: var(--gruen); text-decoration: line-through; }
+.haken-zeichen { display: inline-block; width: 1em; text-align: center; }

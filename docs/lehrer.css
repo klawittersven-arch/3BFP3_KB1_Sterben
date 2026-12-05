@@ -22,7 +22,7 @@ body {
 .l-kopf h1 { margin: 0; font-size: 28px; }
 .l-status { margin: 0; font-size: 18px; opacity: .95; }
 .l-warnung { background: var(--bernstein-hell); color: var(--bernstein); padding: 4px 10px; border-radius: 6px; opacity: 1; font-weight: 700; }
-.l-inhalt { display: grid; gap: 18px; padding: 18px 24px; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); align-items: start; }
+.l-inhalt { display: grid; gap: 18px; padding: 18px 24px; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); align-items: start; }
 .l-karte { border: 3px solid var(--rand); border-radius: 14px; padding: 14px 16px; background: #fff; }
 .l-schmal { max-width: 640px; }
 .l-karte h2 { margin: 0 0 6px; font-size: 24px; color: var(--dunkelpetrol); }

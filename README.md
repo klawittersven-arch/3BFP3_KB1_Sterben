@@ -12,6 +12,7 @@ Die SuS gelangen **nur über die QR-Codes** zu den Übungen. Die Startseite
 |---|---|---|
 | AB „Sterbende Menschen begleiten – Was brauchen Menschen am Lebensende?“ | Für die Schnellen, **Teil 1**: Passt das zur Begleitung? – je Karte 1. Passt / Passt nicht, 2. welches Bedürfnis aus STAPEL; zwei Herzen – nach Aufgabe 2 | `…/tb2ab1x.html` (QR-Code) |
 | | **Teil 2**: Können Sie STAPEL auswendig? – sechs Erläuterungen dem richtigen Buchstaben zuordnen, ohne Hilfe; ein Herz. Erst nach Teil 1 erreichbar (Knopf „Weiter zu Teil 2“), kein eigener QR-Code | `…/tb2ab1y.html` |
+| | **Teil 3**: Wortgitter – 16 Begriffe aus der Stunde in einem 14 × 14-Gitter finden (Wörter sichtbar, nur → und ↓). Erst nach Teil 2 erreichbar (Knopf „Weiter zu Teil 3“), kein eigener QR-Code | `…/tb2ab1z.html` |
 
 **Lehrerseite (Beamer):** `https://klawittersven-arch.github.io/3BFP3_KB1_Sterben/lehrer-tb2-ab1.html#k=IHR-SCHLÜSSEL`
 (gleicher Schlüssel wie bei der Parkinson-App; ist er in diesem Browser schon gespeichert, reicht die Adresse ohne `#k=…`).
@@ -43,7 +44,12 @@ dieses Themenblocks.
   STAPEL. Die Erklärung erscheint erst nach Schritt 2.
 - **Herzen gegen Durchklicken** (Wert `herzen`, Teil 1: 2, Teil 2: 1): Jeder Fehler kostet ein Herz. Sind alle Herzen weg, beginnt die
   Übung von vorne – in neuer, zufälliger Reihenfolge (Wert `mischen`); in Teil 2 nur Teil 2, Teil 1 bleibt gelöst. Neuladen füllt die Herzen nicht auf.
-- Die Lehrerseite zeigt Teil 1 und Teil 2 in zwei Spalten. Neustarts werden dort nicht angezeigt.
+- **Wortgitter** (Teil 3, Wert `typ: 'wortgitter'`, Programm `docs/wortgitter.js`): Wörter und Größe stehen in `docs/inhalte.js`
+  (`woerter`, `groesse`; Großbuchstaben, Ä Ö Ü erlaubt). Jedes Handy baut beim Start ein **eigenes, zufälliges Gitter**
+  (Abschreiben beim Nachbarn hilft nicht): je die Hälfte der Wörter → und ↓, nichts rückwärts oder schräg, jedes Wort genau
+  einmal. Markieren: über das Wort wischen, ersten und letzten Buchstaben antippen oder alle Buchstaben nacheinander antippen.
+  Neuladen behält Gitter und Stand; nach dem Lösen gibt es „Noch einmal mit neuem Gitter“. Ohne Herzen.
+- Die Lehrerseite zeigt Teil 1, 2 und 3 in drei Spalten (Teil 3: gefundene Wörter, z. B. „5/16“). Neustarts werden dort nicht angezeigt.
 - Erst wenn alle Karten gelöst sind, erscheinen „Übung abgeschlossen!“ und „Das Wichtigste in Kürze“. Wer einfach
   durchklickt (zu wenige Karten beim ersten Versuch richtig, Wert `mindestens`), bekommt „Hey, nicht einfach durchklicken!“.
 

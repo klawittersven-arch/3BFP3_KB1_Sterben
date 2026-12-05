@@ -97,7 +97,8 @@
     var leute = daten.eintraege.slice().sort(function (a, b) { return a.name.localeCompare(b.name, 'de'); });
     inhalt.innerHTML = UEBUNGEN.map(function (uid) {
       var U = INHALTE[uid];
-      var n = U.karten.length;
+      // Karten-Übung: Anzahl Karten · Wortgitter: Anzahl Wörter (ohne „Oft falsch“ und ohne ⚠)
+      var n = U.karten ? U.karten.length : (U.woerter || []).length;
       var mind = U.mindestens || 0;
       var zeilen = leute.map(function (p) {
         var u = (p.uebungen || {})[uid];
@@ -135,7 +136,7 @@
           if (teile[1]) e.wahl[teile[1]] = (e.wahl[teile[1]] || 0) + 1;
         });
       });
-      var liste = Object.keys(zaehler).map(function (nr) { return zaehler[nr]; })
+      var liste = !U.karten ? [] : Object.keys(zaehler).map(function (nr) { return zaehler[nr]; })
         .sort(function (a, b) { return b.anzahl - a.anzahl || a.nr - b.nr; });
       fehlerJeUebung[uid] = liste;
       var oftHtml = liste.length ? '<h3>Oft falsch beim ersten Versuch <span class="l-klein">– antippen zum Besprechen</span></h3><ol class="l-oft">' +

@@ -13,8 +13,8 @@ const DOCS = path.join(__dirname, '..', 'docs');
 const TYPEN = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png' };
 const SERVER = 'https://fortschritt.test';
 const SCHLUESSEL = 'test-schluessel';
-const IDS = ['tb2ab1x', 'tb2ab1y'];
-const ID = 'tb2ab1x', ID2 = 'tb2ab1y', RAUM = 'tb2-ab1', LEHRER = 'lehrer-tb2-ab1.html';
+const IDS = ['tb2ab1x', 'tb2ab1y', 'tb2ab1z'];
+const ID = 'tb2ab1x', ID2 = 'tb2ab1y', ID3 = 'tb2ab1z', RAUM = 'tb2-ab1', LEHRER = 'lehrer-tb2-ab1.html';
 
 function webserver() {
   return new Promise(ok => {
@@ -101,6 +101,43 @@ function fortschrittsServer() {
     await page.click('#frei-pruefen');
   }
   async function reihenfolge(page) { return page.$$eval('.karte', els => els.map(e => Number(e.getAttribute('data-nr')))); }
+
+  // Wortgitter: Lage aller Wörter aus dem angezeigten Gitter lesen und Regeln prüfen
+  const U3 = I[ID3];
+  async function gitterLesen(page) {
+    return page.evaluate(({ woerter, n }) => {
+      const z = [...document.querySelectorAll('#gitter .zelle')].map(e => e.textContent);
+      const R = [[0, 1], [1, 0], [1, 1], [-1, 1], [0, -1], [-1, 0], [-1, -1], [1, -1]];
+      const lagen = {}, anzahl = {};
+      let waagerecht = 0;
+      for (const w0 of woerter) {
+        const w = [...w0];
+        anzahl[w0] = 0;
+        for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) for (let d = 0; d < 8; d++) {
+          const [dr, dc] = R[d], r1 = r + dr * (w.length - 1), c1 = c + dc * (w.length - 1);
+          if (r1 < 0 || r1 >= n || c1 < 0 || c1 >= n) continue;
+          let k = 0;
+          while (k < w.length && z[(r + dr * k) * n + c + dc * k] === w[k]) k++;
+          if (k < w.length) continue;
+          anzahl[w0]++;
+          if (d === 0 || d === 1) lagen[w0] = { a: r * n + c, e: r1 * n + c1, alle: w.map((_, k) => (r + dr * k) * n + c + dc * k), d };
+          if (d === 0) waagerecht++;
+        }
+      }
+      return { zellen: z.length, lagen, anzahl, waagerecht, text: z.join('') };
+    }, { woerter: U3.woerter, n: U3.groesse });
+  }
+  async function zelleMitte(page, i) {
+    const b = await page.locator(`#gitter .zelle[data-i="${i}"]`).boundingBox();
+    return [b.x + b.width / 2, b.y + b.height / 2];
+  }
+  async function wische(page, a, e) {
+    await page.locator('#gitter').scrollIntoViewIfNeeded();
+    const [x1, y1] = await zelleMitte(page, a), [x2, y2] = await zelleMitte(page, e);
+    await page.mouse.move(x1, y1); await page.mouse.down();
+    await page.mouse.move(x2, y2, { steps: 8 }); await page.mouse.up();
+  }
+  async function tippeZelle(page, i) { await page.locator(`#gitter .zelle[data-i="${i}"]`).click(); }
 
   /* ---------------- Teil A: Übung ohne Fortschrittsanzeige ---------------- */
   {
@@ -242,6 +279,59 @@ function fortschrittsServer() {
     pruefe(!ueber2, 'A2: sechs Buchstaben-Knöpfe nebeneinander, groß genug');
     await page.goto(basis + ID + '.html');
     pruefe((await page.locator('#fortschritt-text').innerText()).startsWith('10 von'), 'A2: Teil 1 bleibt gelöst');
+
+    // ---- Teil 3: Wortgitter ----
+    await page.goto(basis + ID2 + '.html');
+    pruefe(await page.locator('a.weiter-knopf').getAttribute('href') === ID3 + '.html', 'A3: Teil 2 führt weiter zu Teil 3');
+    await page.click('a.weiter-knopf');
+    await page.waitForURL('**/' + ID3 + '.html');
+    let L = await gitterLesen(page);
+    pruefe(L.zellen === 196, 'A3: Gitter 14 × 14');
+    pruefe(Object.values(L.anzahl).every(x => x === 1), 'A3: jedes Wort steht genau einmal im Gitter: ' + JSON.stringify(L.anzahl));
+    pruefe(Object.keys(L.lagen).length === 16 && L.waagerecht === 8, 'A3: 8 Wörter → und 8 Wörter ↓ (nichts schräg/rückwärts)');
+    pruefe((await page.locator('#fortschritt-text').innerText()).startsWith('0 von 16'), 'A3: „0 von 16 gefunden“');
+    pruefe((await page.locator('#wortliste li').allInnerTexts()).join(' ').includes('LEBENSQUALITÄT'), 'A3: Wortliste mit Umlauten sichtbar');
+    const W = U3.woerter;
+    // (1) wischen
+    await wische(page, L.lagen[W[0]].a, L.lagen[W[0]].e);
+    pruefe((await page.locator('#gitter-meldung').innerText()).includes(W[0]), 'A3: Wischen markiert ein Wort');
+    pruefe(await page.locator('#wortliste li.gefunden').count() === 1, 'A3: Wort in der Liste abgehakt');
+    // rückwärts wischen zählt auch
+    await wische(page, L.lagen[W[1]].e, L.lagen[W[1]].a);
+    pruefe(await page.locator('#wortliste li.gefunden').count() === 2, 'A3: auch vom letzten zum ersten Buchstaben wischen');
+    // falsch wischen
+    const l2 = L.lagen[W[2]];
+    await wische(page, l2.a, l2.alle[l2.alle.length - 2]);
+    pruefe((await page.locator('#gitter-meldung').innerText()).includes('kein gesuchtes Wort') && await page.locator('#wortliste li.gefunden').count() === 2, 'A3: halbes Wort zählt nicht');
+    // (2) ersten und letzten Buchstaben antippen
+    await tippeZelle(page, l2.a);
+    pruefe((await page.locator('#gitter-meldung').innerText()).includes('letzten Buchstaben') && await page.locator('.zelle.anfang').count() === 1, 'A3: Antippen merkt den Anfang');
+    await tippeZelle(page, l2.e);
+    pruefe(await page.locator('#wortliste li.gefunden').count() === 3, 'A3: Anfang + Ende antippen markiert das Wort');
+    // (3) alle Buchstaben nacheinander antippen
+    for (const i of L.lagen[W[3]].alle) await tippeZelle(page, i);
+    pruefe(await page.locator('#wortliste li.gefunden').count() === 4, 'A3: alle Buchstaben antippen markiert das Wort');
+    // Anfang durch erneutes Antippen aufheben
+    await tippeZelle(page, L.lagen[W[4]].a); await tippeZelle(page, L.lagen[W[4]].a);
+    pruefe(await page.locator('.zelle.anfang, .zelle.auswahl').count() === 0, 'A3: Anfang noch einmal antippen hebt die Auswahl auf');
+    // schon gefundenes Wort
+    await wische(page, L.lagen[W[0]].a, L.lagen[W[0]].e);
+    pruefe((await page.locator('#gitter-meldung').innerText()).includes('schon gefunden') && await page.locator('#wortliste li.gefunden').count() === 4, 'A3: schon gefundenes Wort zählt nicht doppelt');
+    // Neuladen: gleiches Gitter, Stand bleibt
+    await page.reload();
+    const L2 = await gitterLesen(page);
+    pruefe(L2.text === L.text && (await page.locator('#fortschritt-text').innerText()).startsWith('4 von 16'), 'A3: nach Neuladen gleiches Gitter und 4 von 16');
+    pruefe(await page.locator('#noch-einmal').isHidden(), 'A3: „Neues Gitter“ erst nach dem Lösen');
+    pruefe(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), 'A3: kein waagerechtes Scrollen');
+    const zb = await page.locator('#gitter .zelle').first().boundingBox();
+    pruefe(zb.width >= 22, 'A3: Zellen groß genug zum Antippen (' + Math.round(zb.width) + ' px)');
+    await page.screenshot({ path: path.join(__dirname, 'handy-wortgitter.png'), fullPage: true });
+    for (const w of W.slice(4)) await wische(page, L.lagen[w].a, L.lagen[w].e);
+    pruefe((await page.locator('#merksatz-bereich').innerText()).includes('alle 16 Begriffe'), 'A3: Abschluss nach 16 Wörtern');
+    pruefe(await page.evaluate(id => !!JSON.parse(localStorage.getItem('kb1-sterben-geloest') || '{}')[id], ID3), 'A3: Teil 3 als gelöst gemerkt');
+    await page.click('#noch-einmal');
+    L = await gitterLesen(page);
+    pruefe(L.text !== L2.text && (await page.locator('#fortschritt-text').innerText()).startsWith('0 von 16') && Object.values(L.anzahl).every(x => x === 1), 'A3: neues Gitter, von vorne');
     // ohne Teil 1 ist Teil 2 gesperrt
     const ctx2 = await browser.newContext({ viewport: { width: 360, height: 740 } });
     await ctx2.route('**/einstellungen.js', async route => {
@@ -251,6 +341,8 @@ function fortschrittsServer() {
     const p2 = await ctx2.newPage();
     await p2.goto(basis + ID2 + '.html');
     pruefe(await p2.locator('.karte').count() === 0 && (await p2.locator('#anweisung').innerText()).includes('zuerst'), 'A2: ohne Teil 1 ist Teil 2 gesperrt');
+    await p2.goto(basis + ID3 + '.html');
+    pruefe(await p2.locator('#gitter').count() === 0 && (await p2.locator('#anweisung').innerText()).includes('Teil 1 und Teil 2'), 'A3: ohne Teil 2 ist Teil 3 gesperrt');
     await ctx2.close();
 
     await page.goto(basis + 'index.html');
@@ -324,6 +416,18 @@ function fortschrittsServer() {
     await page.waitForTimeout(200);
     const t2 = fs1.posts[fs1.posts.length - 1];
     pruefe(t2.uebung === ID2 && t2.raum === RAUM && t2.gesamt === 6 && t2.geloest === 3 && JSON.stringify(t2.falsch) === JSON.stringify(['3-S']), 'B: Teil 2 sendet eigenen Fortschritt: ' + JSON.stringify(t2));
+    for (const nr of [4, 5, 6]) {
+      const k = I[ID2].karten.find(x => x.nummer === nr);
+      await karteNr(page, nr).locator(`button[data-kuerzel="${k.richtig}"]`).click();
+    }
+    await page.click('a.weiter-knopf');
+    await page.waitForURL('**/' + ID3 + '.html');
+    pruefe(await page.locator('#name-bereich').isHidden() && (await page.locator('#name-zeile').innerText()).includes('Anna-Lena K.'), 'B: Teil 3 ohne neue Namenseingabe');
+    const LB = await gitterLesen(page);
+    for (const w of U3.woerter.slice(0, 5)) await wische(page, LB.lagen[w].a, LB.lagen[w].e);
+    await page.waitForTimeout(200);
+    const t3 = fs1.posts[fs1.posts.length - 1];
+    pruefe(t3.uebung === ID3 && t3.raum === RAUM && t3.gesamt === 16 && t3.geloest === 5 && t3.erster === 5 && t3.falsch.length === 0, 'B: Teil 3 sendet gefundene Wörter: ' + JSON.stringify(t3));
     const breit = await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
     pruefe(breit, 'B: kein waagerechtes Scrollen');
     pruefe(fehler.length === 0, 'Teil B: keine Konsolenfehler / fremden Anfragen: ' + fehler.join(' | '));
@@ -362,8 +466,13 @@ function fortschrittsServer() {
     await page.goto(basis + LEHRER + '#k=' + SCHLUESSEL);
     await page.waitForSelector('.l-karte[data-uebung="' + ID + '"]');
     pruefe(!page.url().includes(SCHLUESSEL), 'C: Schlüssel verschwindet aus der Adresszeile');
-    pruefe(await page.locator('.l-karte').count() === 2, 'C: zwei Spalten (Teil 1 und Teil 2)');
-    pruefe(/^0 von 4 fertig · 1 dabei/.test(await page.locator('.l-karte[data-uebung="' + ID2 + '"] .l-zahl').innerText()), 'C: Teil 2: 0 von 4 fertig · 1 dabei');
+    pruefe(await page.locator('.l-karte').count() === 3, 'C: drei Spalten (Teil 1, 2 und 3)');
+    const tops = await page.$$eval('.l-karte', els => els.map(e => Math.round(e.getBoundingClientRect().top)));
+    pruefe(new Set(tops).size === 1, 'C: drei Spalten nebeneinander (1280 px)');
+    const k3 = page.locator('.l-karte[data-uebung="' + ID3 + '"]');
+    pruefe((await k3.locator('h2').innerText()).includes('Wortgitter') && (await k3.locator('.l-pille').allInnerTexts()).join(' ').includes('5/16'), 'C: Teil 3 zeigt „5/16“');
+    pruefe(await k3.locator('.l-oft').count() === 0, 'C: Teil 3 ohne „Oft falsch“');
+    pruefe(/^1 von 4 fertig/.test(await page.locator('.l-karte[data-uebung="' + ID2 + '"] .l-zahl').innerText()), 'C: Teil 2: 1 von 4 fertig');
     const a = page.locator('.l-karte[data-uebung="' + ID + '"]');
     const zahl = await a.locator('.l-zahl').innerText();
     pruefe(/^3 von 4 fertig · 1 dabei/.test(zahl), 'C: „3 von 4 fertig · 1 dabei“: ' + zahl);
