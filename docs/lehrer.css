@@ -84,3 +84,55 @@ code { background: var(--hellblau); padding: 1px 5px; border-radius: 4px; }
 .l-b-schritt { margin: 0 0 10px; font-size: clamp(18px, 1.6vw, 22px); font-weight: 700; color: var(--petrol); }
 .l-b-knoepfe-2 { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
 .l-b-knoepfe-2 .l-b-antwort { padding: 10px 14px; }
+
+/* ---------- Bahnen: jeder Name nur einmal, Spalte „Ziel“ mit Rangliste ---------- */
+.l-bahnen { grid-template-columns: repeat(var(--spalten, 4), minmax(0, 1fr)); gap: 14px; padding: 14px 18px; }
+@media (max-width: 1000px) { .l-bahnen { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); } }
+.l-spalte h2, .l-ziel h2 { font-size: 21px; line-height: 1.25; }
+.l-spalte .l-zahl, .l-ziel .l-zahl { font-size: 18px; margin-bottom: 10px; }
+.l-spalte .l-zahl strong, .l-ziel .l-zahl strong { font-size: 32px; }
+.l-spalte .l-pille { font-size: 18px; }
+.l-ziel { border-color: var(--gruen); background: #F6FBF7; }
+.l-rang { list-style: none; margin: 0; padding: 0; }
+.l-platz { display: grid; grid-template-columns: 34px 30px minmax(0, 1fr) auto auto; align-items: center; gap: 4px;
+  padding: 3px 4px; border-radius: 8px; font-size: 19px; }
+.l-platz:hover .l-weg, .l-platz .l-weg:focus { opacity: 1; }
+.l-nr { font-weight: 800; color: var(--gruen); text-align: right; padding-right: 4px; }
+.l-preis { font-size: 22px; line-height: 1; text-align: center; }
+.l-platz .l-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.l-platz-1 { background: #FFF4CC; font-weight: 800; font-size: 21px; }
+.l-platz-2, .l-platz-3, .l-platz-4 { font-weight: 700; }
+.l-um { color: #5B6B6F; font-size: 16px; font-variant-numeric: tabular-nums; }
+.l-warn { color: var(--bernstein); }
+.l-auch { margin: 10px 0 0; padding-top: 8px; border-top: 1px solid var(--rand); font-size: 17px; line-height: 1.45; }
+.l-oft-leiste { grid-column: 1 / -1; }
+.l-oft-leiste h2 { font-size: 19px; }
+.l-oft-raster { display: grid; gap: 6px 24px; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+.l-oft-block h3 { margin: 4px 0; font-size: 16px; }
+.l-oft-block .l-oft { font-size: 16px; }
+
+/* ---------- Siegerehrung ---------- */
+.l-sieger { position: fixed; inset: 0; z-index: 60; background: #fff; overflow: auto; padding: 24px 6vw 40px; }
+.l-podest { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; gap: 18px;
+  max-width: 1100px; margin: 4vh auto 0; }
+.l-stufe { display: flex; flex-direction: column; align-items: center; }
+.l-block { width: 100%; display: flex; align-items: flex-start; justify-content: center; padding-top: 12px;
+  font-size: clamp(40px, 5vw, 72px); font-weight: 800; color: #fff; background: var(--petrol); border-radius: 14px 14px 0 0; }
+.l-stufe-1 .l-block { height: 30vh; background: var(--dunkelpetrol); }
+.l-stufe-2 .l-block { height: 21vh; }
+.l-stufe-3 .l-block { height: 14vh; }
+.l-stufe-leer .l-block { opacity: .25; }
+.l-person { display: flex; flex-direction: column; align-items: center; gap: 4px; min-height: 22vh; justify-content: flex-end;
+  padding-bottom: 12px; text-align: center; }
+.l-s-preis { font-size: clamp(56px, 7vw, 110px); line-height: 1; }
+.l-s-name { font-size: clamp(30px, 3.6vw, 56px); font-weight: 800; color: var(--text); }
+.l-stufe-1 .l-s-name { font-size: clamp(36px, 4.4vw, 68px); }
+.l-s-um { font-size: clamp(18px, 1.6vw, 24px); color: #5B6B6F; }
+.l-s-frage { display: none; font-size: clamp(60px, 7vw, 110px); font-weight: 800; color: var(--rand); }
+.l-verdeckt .l-s-preis, .l-verdeckt .l-s-name, .l-verdeckt .l-s-um, .l-verdeckt .l-s-inhalt { display: none; }
+.l-verdeckt .l-s-frage { display: inline; }
+.l-vierter { text-align: center; margin: 22px 0 0; font-size: clamp(24px, 2.4vw, 34px); font-weight: 700; color: var(--dunkelpetrol); }
+.l-vierter .l-s-frage { font-size: inherit; color: #8A9A9E; }
+.l-s-leiste { justify-content: center; margin-top: 26px; }
+.l-s-leer { font-size: 28px; text-align: center; margin-top: 12vh; color: #5B6B6F; }
+.l-konfetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }

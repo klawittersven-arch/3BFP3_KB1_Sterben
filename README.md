@@ -57,15 +57,19 @@ dieses Themenblocks.
   (Abschreiben beim Nachbarn hilft nicht): je die Hälfte der Wörter → und ↓, nichts rückwärts oder schräg, jedes Wort genau
   einmal. Markieren: über das Wort wischen, ersten und letzten Buchstaben antippen oder alle Buchstaben nacheinander antippen.
   Neuladen behält Gitter und Stand; nach dem Lösen gibt es „Noch einmal mit neuem Gitter“. Ohne Herzen.
-- Die Lehrerseite zeigt Teil 1, 2 und 3 in drei Spalten (Teil 3: gefundene Wörter, z. B. „5/16“). Neustarts werden dort nicht angezeigt.
 - Erst wenn alle Karten gelöst sind, erscheinen „Übung abgeschlossen!“ und „Das Wichtigste in Kürze“. Wer einfach
   durchklickt (zu wenige Karten beim ersten Versuch richtig, Wert `mindestens`), bekommt „Hey, nicht einfach durchklicken!“.
 
 ## Lehrerseite für den Beamer
 
-- Je Übung eine Spalte: „17 von 22 fertig“, Balken und **alle Namen mit ihrem Stand**; ⚠ = fertig, aber beim ersten
-  Versuch zu oft falsch.
-- **„Oft falsch beim ersten Versuch“** → Karte antippen → **Besprechen** groß auf dem Beamer, **Auflösen** zeigt die Lösung.
+- **Jeder Name steht nur einmal** – in der Spalte der Übung, an der die Person gerade arbeitet (mit Stand, z. B. „6/10“;
+  gestrichelt = noch nicht begonnen). Oben in jeder Spalte: „5 gerade hier · 12 fertig“.
+- **Spalte „Ziel“:** Wer alle Übungen gelöst hat, steht hier in der Reihenfolge des Fertigwerdens mit Uhrzeit –
+  Platz 1 🏆, Platz 2–4 🥇🥈🥉, Top 10 mit Platz, danach „Auch fertig: …“ ohne Platz. ⚠ = beim ersten Versuch zu oft falsch.
+- **🏆 Siegerehrung** (Knopf unten): Treppchen, Plätze 4 → 3 → 2 → 1 nacheinander aufdecken (Knopf, Leertaste oder →),
+  bei Platz 1 Konfetti; Esc schließt.
+- **„Oft falsch beim ersten Versuch“** steht unter den Spalten → Karte antippen → **Besprechen** groß auf dem Beamer,
+  **Auflösen** zeigt die Lösung.
 - Namen entfernen (× beim Namen), **Liste leeren** für eine neue Stunde; sonst automatisches Löschen nach 12 Stunden.
 
 ## Datenschutz

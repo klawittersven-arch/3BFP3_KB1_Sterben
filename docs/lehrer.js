@@ -46,6 +46,7 @@
 
   function frageSchluessel(meldung) {
     stoppe();
+    inhalt.className = 'l-inhalt';
     inhalt.innerHTML = '<section class="l-karte l-schmal"><h2>Lehrer-Schlüssel</h2>' +
       (meldung ? '<p class="l-fehler">' + esc(meldung) + '</p>' : '') +
       '<p>Geben Sie den Schlüssel ein, den Sie im Cloudflare-Dashboard als <code>LEHRER_SCHLUESSEL</code> hinterlegt haben.</p>' +
@@ -93,69 +94,106 @@
   }
 
   // ---------- Anzeige ----------
+  // Jede Person steht nur EINMAL am Beamer: bei der Übung, an der sie gerade arbeitet.
+  // Wer alle Übungen fertig hat, steht in der Spalte „Ziel“ – in der Reihenfolge des Fertigwerdens (Top 10).
+  var PREISE = ['🏆', '🥇', '🥈', '🥉'];   // Platz 1 Pokal, Platz 2–4 Medaillen
+  var TOP = 10;
+  var zielListe = [];
+  function anzahlVon(U) { return U.karten ? U.karten.length : (U.woerter || []).length; }
+  function hhmm(ms) { var d = new Date(ms); return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); }
+  function einordnen(eintraege) {
+    var spalten = {};
+    UEBUNGEN.forEach(function (uid) { spalten[uid] = []; });
+    var ziel = [];
+    eintraege.forEach(function (p) {
+      var u = p.uebungen || {}, um = 0, klick = false, offen = [];
+      UEBUNGEN.forEach(function (uid) {
+        var U = INHALTE[uid], n = anzahlVon(U), s = u[uid];
+        var g = s ? Math.min(s.geloest, n) : -1;
+        if (g >= n) {
+          um = Math.max(um, s.fertig || s.t || 0);
+          if (U.karten && s.erster < (U.mindestens || 0)) klick = true;
+        } else offen.push({ uid: uid, g: g, n: n, t: s ? s.t : 0 });
+      });
+      if (!offen.length) { ziel.push({ p: p, um: um, klick: klick }); return; }
+      // aktuell: die zuletzt bearbeitete offene Übung – sonst die erste offene
+      var aktiv = offen.filter(function (o) { return o.g >= 0; }).sort(function (a, b) { return b.t - a.t; })[0] || offen[0];
+      spalten[aktiv.uid].push({ p: p, g: aktiv.g, n: aktiv.n });
+    });
+    UEBUNGEN.forEach(function (uid) {
+      spalten[uid].sort(function (a, b) { return (b.g - a.g) || a.p.name.localeCompare(b.p.name, 'de'); });
+    });
+    ziel.sort(function (a, b) { return (a.um - b.um) || a.p.name.localeCompare(b.p.name, 'de'); });
+    return { spalten: spalten, ziel: ziel };
+  }
+  function wegKnopf(p) {
+    return '<button type="button" class="l-weg" data-id="' + esc(p.id) + '" data-name="' + esc(p.name) + '" aria-label="' + esc(p.name) + ' entfernen">×</button>';
+  }
   function zeichne(daten) {
-    var leute = daten.eintraege.slice().sort(function (a, b) { return a.name.localeCompare(b.name, 'de'); });
-    inhalt.innerHTML = UEBUNGEN.map(function (uid) {
-      var U = INHALTE[uid];
-      // Karten-Übung: Anzahl Karten · Wortgitter: Anzahl Wörter (ohne „Oft falsch“ und ohne ⚠)
-      var n = U.karten ? U.karten.length : (U.woerter || []).length;
-      var mind = U.mindestens || 0;
-      var zeilen = leute.map(function (p) {
-        var u = (p.uebungen || {})[uid];
-        var g = u ? Math.min(u.geloest, n) : -1;
-        return { p: p, u: u, g: g, fertig: g === n, klick: g === n && u.erster < mind };
-      });
-      var fertig = zeilen.filter(function (z) { return z.fertig; }).length;
-      var dabei = zeilen.filter(function (z) { return z.g > 0 && !z.fertig; }).length;
-      var gesamt = zeilen.length;
-      var offen = gesamt - fertig - dabei;
-      zeilen.sort(function (a, b) {
-        if (a.fertig !== b.fertig) return a.fertig ? -1 : 1;
-        if (a.g !== b.g) return b.g - a.g;
-        return a.p.name.localeCompare(b.p.name, 'de');
-      });
-      var pillen = zeilen.map(function (z) {
-        var anteil = z.g > 0 ? Math.round(100 * z.g / n) : 0;
-        var art = z.fertig ? (z.klick ? 'l-pille l-klick' : 'l-pille l-fertig') : (z.g > 0 ? 'l-pille l-dabei' : 'l-pille l-offen');
-        var stand = z.fertig ? (z.klick ? '⚠' : '✓') : (z.g >= 0 ? z.g + '/' + n : '–');
-        var titel = z.klick ? 'fertig, aber beim ersten Versuch nur ' + z.u.erster + ' von ' + n + ' richtig' : '';
-        return '<li class="' + art + '" style="--anteil:' + anteil + '%"' + (titel ? ' title="' + esc(titel) + '"' : '') + '>' +
-          '<span class="l-name">' + esc(z.p.name) + '</span><span class="l-stand">' + stand + '</span>' +
-          '<button type="button" class="l-weg" data-id="' + esc(z.p.id) + '" data-name="' + esc(z.p.name) + '" aria-label="' + esc(z.p.name) + ' entfernen">×</button></li>';
+    var e = einordnen(daten.eintraege);
+    zielListe = e.ziel;
+    var alle = daten.eintraege.length;
+    var spaltenHtml = UEBUNGEN.map(function (uid) {
+      var U = INHALTE[uid], liste = e.spalten[uid], n = anzahlVon(U);
+      var geschafft = daten.eintraege.filter(function (p) { var s = (p.uebungen || {})[uid]; return s && s.geloest >= n; }).length;
+      var pillen = liste.map(function (z) {
+        var anteil = z.g > 0 ? Math.round(100 * z.g / z.n) : 0;
+        return '<li class="l-pille ' + (z.g > 0 ? 'l-dabei' : 'l-offen') + '" style="--anteil:' + anteil + '%">' +
+          '<span class="l-name">' + esc(z.p.name) + '</span><span class="l-stand">' + (z.g >= 0 ? z.g + '/' + z.n : '–') + '</span>' +
+          wegKnopf(z.p) + '</li>';
       }).join('');
-      // Welche Karten waren beim ersten Versuch am häufigsten falsch – und welche Antwort wurde gewählt?
+      return '<section class="l-karte l-spalte" data-uebung="' + uid + '">' +
+        '<h2>' + esc(U.titel) + '</h2>' +
+        '<p class="l-zahl"><strong>' + liste.length + '</strong> gerade hier' +
+        (geschafft ? ' <span class="l-dabei-text">· ' + geschafft + ' fertig</span>' : '') + '</p>' +
+        (liste.length ? '<ul class="l-pillen">' + pillen + '</ul>' : '<p class="l-leer">' + (alle ? 'Niemand mehr hier.' : 'Noch niemand angemeldet.') + '</p>') +
+        '</section>';
+    }).join('');
+    var top = e.ziel.slice(0, TOP), rest = e.ziel.slice(TOP);
+    var zielHtml = '<section class="l-karte l-ziel" data-uebung="ziel">' +
+      '<h2><span aria-hidden="true">🏁</span> Ziel</h2>' +
+      '<p class="l-zahl"><strong>' + e.ziel.length + '</strong> von ' + alle + ' mit allem fertig</p>' +
+      (top.length ? '<ol class="l-rang">' + top.map(function (z, i) {
+        return '<li class="l-platz' + (i < 4 ? ' l-platz-' + (i + 1) : '') + '">' +
+          '<span class="l-nr">' + (i + 1) + '.</span>' +
+          '<span class="l-preis" aria-hidden="true">' + (PREISE[i] || '') + '</span>' +
+          '<span class="l-name">' + esc(z.p.name) + (z.klick ? ' <span class="l-warn" title="beim ersten Versuch zu oft falsch">⚠</span>' : '') + '</span>' +
+          '<span class="l-um">' + (z.um ? hhmm(z.um) : '') + '</span>' + wegKnopf(z.p) + '</li>';
+      }).join('') + '</ol>' : '<p class="l-leer">Wer alle Teile gelöst hat, erscheint hier.</p>') +
+      (rest.length ? '<p class="l-auch"><strong>Auch fertig:</strong> ' + rest.map(function (z) { return esc(z.p.name); }).join(', ') + '</p>' : '') +
+      '</section>';
+    // Welche Karten waren beim ersten Versuch am häufigsten falsch – und welche Antwort wurde gewählt?
+    var oftBloecke = UEBUNGEN.map(function (uid) {
+      var U = INHALTE[uid];
+      if (!U.karten) { fehlerJeUebung[uid] = []; return ''; }
       var zaehler = {};
-      zeilen.forEach(function (z) {
-        if (!z.u || !z.u.falsch) return;
-        z.u.falsch.forEach(function (x) {
-          var teile = String(x).split('-');
-          var nr = Number(teile[0]);
+      daten.eintraege.forEach(function (p) {
+        var s = (p.uebungen || {})[uid];
+        if (!s || !s.falsch) return;
+        s.falsch.forEach(function (x) {
+          var teile = String(x).split('-'), nr = Number(teile[0]);
           if (!nr) return;
-          var e = zaehler[nr] = zaehler[nr] || { nr: nr, anzahl: 0, wahl: {} };
-          e.anzahl++;
-          if (teile[1]) e.wahl[teile[1]] = (e.wahl[teile[1]] || 0) + 1;
+          var o = zaehler[nr] = zaehler[nr] || { nr: nr, anzahl: 0, wahl: {} };
+          o.anzahl++;
+          if (teile[1]) o.wahl[teile[1]] = (o.wahl[teile[1]] || 0) + 1;
         });
       });
-      var liste = !U.karten ? [] : Object.keys(zaehler).map(function (nr) { return zaehler[nr]; })
+      var liste = Object.keys(zaehler).map(function (nr) { return zaehler[nr]; })
         .sort(function (a, b) { return b.anzahl - a.anzahl || a.nr - b.nr; });
       fehlerJeUebung[uid] = liste;
-      var oftHtml = liste.length ? '<h3>Oft falsch beim ersten Versuch <span class="l-klein">– antippen zum Besprechen</span></h3><ol class="l-oft">' +
+      if (!liste.length) return '';
+      return '<div class="l-oft-block"><h3>' + esc(U.titel) + '</h3><ol class="l-oft">' +
         liste.slice(0, 3).map(function (o, i) {
           var karte = U.karten.filter(function (k) { return k.nummer === o.nr; })[0];
           return '<li><button type="button" class="l-oft-knopf" data-uebung="' + uid + '" data-index="' + i + '">' +
-            '<strong>Karte ' + o.nr + ' · ' + o.anzahl + '×</strong> ' + esc(kurz(karte ? karte.text : '', 90)) + '</button></li>';
-        }).join('') + '</ol>' : '';
-      var proz = function (x) { return gesamt ? (100 * x / gesamt) : 0; };
-      return '<section class="l-karte" data-uebung="' + uid + '">' +
-        '<h2>' + esc(U.titel) + '</h2>' +
-        '<p class="l-zahl"><strong>' + fertig + '</strong> von ' + gesamt + ' fertig' +
-        (dabei ? ' <span class="l-dabei-text">· ' + dabei + ' dabei</span>' : '') + '</p>' +
-        '<div class="l-balken" role="img" aria-label="' + fertig + ' fertig, ' + dabei + ' dabei, ' + offen + ' noch nicht begonnen">' +
-        '<span class="l-b-fertig" style="width:' + proz(fertig) + '%"></span>' +
-        '<span class="l-b-dabei" style="width:' + proz(dabei) + '%"></span></div>' +
-        (gesamt ? '<ul class="l-pillen">' + pillen + '</ul>' : '<p class="l-leer">Noch niemand angemeldet.</p>') +
-        oftHtml + '</section>';
+            '<strong>Karte ' + o.nr + ' · ' + o.anzahl + '×</strong> ' + esc(kurz(karte ? karte.text : '', 70)) + '</button></li>';
+        }).join('') + '</ol></div>';
     }).join('');
+    inhalt.className = 'l-inhalt l-bahnen';
+    inhalt.style.setProperty('--spalten', UEBUNGEN.length + 1);
+    inhalt.innerHTML = spaltenHtml + zielHtml +
+      (oftBloecke ? '<section class="l-karte l-oft-leiste"><h2>Oft falsch beim ersten Versuch <span class="l-klein">– antippen zum Besprechen</span></h2>' +
+        '<div class="l-oft-raster">' + oftBloecke + '</div></section>' : '');
     Array.prototype.forEach.call(inhalt.querySelectorAll('.l-oft-knopf'), function (b) {
       b.addEventListener('click', function () {
         besprechen(b.getAttribute('data-uebung'), Number(b.getAttribute('data-index')));
@@ -167,6 +205,89 @@
         sende('/entfernen', { id: b.getAttribute('data-id') }).then(hole, hole);
       });
     });
+  }
+
+  // ---------- Siegerehrung: Treppchen, Plätze nacheinander aufdecken ----------
+  // Stand beim Öffnen wird festgehalten (die Reihenfolge ändert sich während der Ehrung nicht).
+  var sieger = null;
+  function siegerehrung() {
+    var liste = zielListe.slice(0, 4);
+    sieger = { liste: liste, offen: liste.length, el: document.createElement('div') };
+    var el = sieger.el;
+    el.className = 'l-sieger';
+    el.setAttribute('role', 'dialog');
+    el.setAttribute('aria-modal', 'true');
+    el.setAttribute('aria-label', 'Siegerehrung');
+    var stufe = function (platz) {
+      var z = liste[platz - 1];
+      if (!z) return '<div class="l-stufe l-stufe-' + platz + ' l-stufe-leer"><div class="l-block">' + platz + '</div></div>';
+      return '<div class="l-stufe l-stufe-' + platz + ' l-verdeckt" data-platz="' + platz + '">' +
+        '<div class="l-person"><span class="l-s-preis" aria-hidden="true">' + PREISE[platz - 1] + '</span>' +
+        '<span class="l-s-name">' + esc(z.p.name) + '</span><span class="l-s-um">' + (z.um ? hhmm(z.um) + ' Uhr' : '') + '</span>' +
+        '<span class="l-s-frage" aria-hidden="true">?</span></div><div class="l-block">' + platz + '</div></div>';
+    };
+    var vierter = liste[3] ? '<p class="l-vierter l-verdeckt" data-platz="4"><span class="l-s-frage" aria-hidden="true">Platz 4: ?</span>' +
+      '<span class="l-s-inhalt">4. ' + PREISE[3] + ' ' + esc(liste[3].p.name) + (liste[3].um ? ' · ' + hhmm(liste[3].um) + ' Uhr' : '') + '</span></p>' : '';
+    el.innerHTML = '<div class="l-b-kopf"><span>Siegerehrung · ' + esc(document.title.replace(/ · Fortschritt$/, '')) + '</span>' +
+      '<button type="button" class="l-knopf l-zweit" id="l-s-zu">Schließen</button></div>' +
+      (liste.length ? '<div class="l-podest">' + stufe(2) + stufe(1) + stufe(3) + '</div>' + vierter +
+        '<div class="l-b-leiste l-s-leiste"><button type="button" class="l-knopf" id="l-s-weiter"></button></div>'
+        : '<p class="l-s-leer">Noch ist niemand mit allem fertig.</p>') +
+      '<canvas class="l-konfetti" aria-hidden="true"></canvas>';
+    document.body.appendChild(el);
+    document.getElementById('l-s-zu').addEventListener('click', siegerZu);
+    var w = document.getElementById('l-s-weiter');
+    if (w) w.addEventListener('click', aufdecken);
+    document.addEventListener('keydown', siegerTasten);
+    beschrifte();
+    (w || document.getElementById('l-s-zu')).focus();
+  }
+  function beschrifte() {
+    var w = document.getElementById('l-s-weiter');
+    if (!w) return;
+    if (sieger.offen > 0) w.textContent = 'Platz ' + sieger.offen + ' aufdecken';
+    else w.hidden = true;
+  }
+  function aufdecken() {
+    if (!sieger || sieger.offen < 1) return;
+    var t = sieger.el.querySelector('[data-platz="' + sieger.offen + '"]');
+    if (t) t.classList.remove('l-verdeckt');
+    if (sieger.offen === 1) konfetti(sieger.el.querySelector('.l-konfetti'));
+    sieger.offen--;
+    beschrifte();
+  }
+  function siegerZu() {
+    if (!sieger) return;
+    document.removeEventListener('keydown', siegerTasten);
+    if (sieger.el.parentNode) sieger.el.parentNode.removeChild(sieger.el);
+    sieger = null;
+  }
+  function siegerTasten(ev) {
+    if (ev.key === 'Escape') siegerZu();
+    else if (ev.key === ' ' || ev.key === 'ArrowRight' || ev.key === 'Enter' || ev.key === 'PageDown') { ev.preventDefault(); aufdecken(); }
+  }
+  function konfetti(c) {
+    if (!c || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+    var ctx = c.getContext && c.getContext('2d');
+    if (!ctx) return;
+    c.width = c.clientWidth; c.height = c.clientHeight;
+    var farben = ['#1B6E35', '#3F6C72', '#D98B00', '#C62828', '#F2C14E', '#25434B'];
+    var teile = [];
+    for (var i = 0; i < 160; i++) {
+      teile.push({ x: Math.random() * c.width, y: -20 - Math.random() * c.height * 0.5, vx: (Math.random() - 0.5) * 4,
+        vy: 2 + Math.random() * 4, r: 4 + Math.random() * 6, f: farben[i % farben.length], w: Math.random() * 6 });
+    }
+    var start = Date.now();
+    (function schritt() {
+      if (!sieger || !c.isConnected) return;
+      ctx.clearRect(0, 0, c.width, c.height);
+      teile.forEach(function (t) {
+        t.x += t.vx; t.y += t.vy; t.w += 0.1;
+        ctx.fillStyle = t.f;
+        ctx.fillRect(t.x, t.y, t.r, t.r * (0.4 + 0.6 * Math.abs(Math.sin(t.w))));
+      });
+      if (Date.now() - start < 4500) window.requestAnimationFrame(schritt); else ctx.clearRect(0, 0, c.width, c.height);
+    })();
   }
 
   // ---------- Besprechen: eine Karte groß auf dem Beamer ----------
@@ -258,10 +379,12 @@
   }
 
   function zeichneFuss() {
-    fuss.innerHTML = '<button type="button" class="l-knopf l-zweit" id="l-leeren">Liste leeren (neue Stunde)</button> ' +
+    fuss.innerHTML = '<button type="button" class="l-knopf" id="l-sieger"><span aria-hidden="true">🏆</span> Siegerehrung</button> ' +
+      '<button type="button" class="l-knopf l-zweit" id="l-leeren">Liste leeren (neue Stunde)</button> ' +
       '<button type="button" class="l-knopf l-zweit" id="l-schluessel">Schlüssel ändern</button>' +
       '<p class="l-hinweis">Namen und Fortschritt werden nach spätestens 12 Stunden automatisch gelöscht. ' +
-      '⚠ = fertig, aber beim ersten Versuch zu oft falsch (durchgeklickt?).</p>';
+      'Jeder Name steht nur bei der Übung, an der die Person gerade arbeitet. ⚠ = fertig, aber beim ersten Versuch zu oft falsch (durchgeklickt?).</p>';
+    document.getElementById('l-sieger').addEventListener('click', siegerehrung);
     document.getElementById('l-leeren').addEventListener('click', function () {
       if (!window.confirm('Alle Namen und Fortschritte für dieses Arbeitsblatt löschen?')) return;
       sende('/leeren').then(hole, hole);

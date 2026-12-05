@@ -3,7 +3,7 @@
 //
 // Aufbau der Daten eines Raums (Version 2):
 //   { v: 2,
-//     personen: { "<name klein>": { id, name, t, geraete: [Kennung, …], uebungen: { <uebung>: { geloest, gesamt, erster, falsch, t } } } },
+//     personen: { "<name klein>": { id, name, t, geraete: [Kennung, …], uebungen: { <uebung>: { geloest, gesamt, erster, falsch, t, fertig? } } } },
 //     geraete:  { <Kennung>: "<name klein>" } }
 //
 // Warum nach Namen und nicht nach Gerät?
@@ -87,12 +87,18 @@ export function leer() { return { v: 2, personen: {}, geraete: {} }; }
 
 // Stand einer Übung zusammenführen: Der höhere Stand gewinnt (bei Gleichstand der neue),
 // falsche erste Versuche werden gesammelt. So geht „fertig“ nie verloren.
+// „fertig“ = Zeitpunkt, an dem die Übung zum ersten Mal ganz gelöst war (für die Reihenfolge am Beamer);
+// er bleibt, auch wenn später noch Meldungen kommen.
 export function besser(alt, neu) {
-  if (!alt) return { ...neu, falsch: [...(neu.falsch || [])] };
-  const falsch = [...new Set([...(alt.falsch || []), ...(neu.falsch || [])])].slice(0, 50);
-  const nimmNeu = neu.gesamt !== alt.gesamt || neu.geloest >= alt.geloest;
+  const falsch = [...new Set([...((alt && alt.falsch) || []), ...(neu.falsch || [])])].slice(0, 50);
+  const nimmNeu = !alt || neu.gesamt !== alt.gesamt || neu.geloest >= alt.geloest;
   const basis = nimmNeu ? neu : alt;
-  return { geloest: basis.geloest, gesamt: basis.gesamt, erster: basis.erster, falsch, t: Math.max(alt.t || 0, neu.t || 0) };
+  const e = { geloest: basis.geloest, gesamt: basis.gesamt, erster: basis.erster, falsch, t: Math.max((alt && alt.t) || 0, neu.t || 0) };
+  if (e.geloest >= e.gesamt) {
+    const frueher = alt && alt.gesamt === e.gesamt && alt.geloest >= alt.gesamt ? (alt.fertig || alt.t) : 0;
+    e.fertig = frueher || (nimmNeu ? neu.fertig || neu.t : alt.t) || e.t;
+  }
+  return e;
 }
 
 // Entfernt Einträge, die älter als die Aufbewahrungszeit sind. Gibt true zurück, wenn sich etwas geändert hat.
