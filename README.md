@@ -10,7 +10,8 @@ Die SuS gelangen **nur über die QR-Codes** zu den Übungen. Die Startseite
 
 | Arbeitsblatt | Übung | Adresse (QR-Code in `qr/`) |
 |---|---|---|
-| AB „Sterbende Menschen begleiten – Was brauchen Menschen am Lebensende?“ | Für die Schnellen: Passt das zur Begleitung? – je Karte 1. Passt / Passt nicht, 2. welches Bedürfnis aus STAPEL; zwei Herzen – nach Aufgabe 2 | `…/tb2ab1x.html` |
+| AB „Sterbende Menschen begleiten – Was brauchen Menschen am Lebensende?“ | Für die Schnellen, **Teil 1**: Passt das zur Begleitung? – je Karte 1. Passt / Passt nicht, 2. welches Bedürfnis aus STAPEL; drei Herzen – nach Aufgabe 2 | `…/tb2ab1x.html` (QR-Code) |
+| | **Teil 2**: Können Sie STAPEL auswendig? – sechs Erläuterungen dem richtigen Buchstaben zuordnen, ohne Hilfe; zwei Herzen. Erst nach Teil 1 erreichbar (Knopf „Weiter zu Teil 2“), kein eigener QR-Code | `…/tb2ab1y.html` |
 
 **Lehrerseite (Beamer):** `https://klawittersven-arch.github.io/3BFP3_KB1_Sterben/lehrer-tb2-ab1.html#k=IHR-SCHLÜSSEL`
 (gleicher Schlüssel wie bei der Parkinson-App; ist er in diesem Browser schon gespeichert, reicht die Adresse ohne `#k=…`).
@@ -37,8 +38,9 @@ dieses Themenblocks.
   **Falsch:** orange mit ✗ und Tipp – die Lösung wird nie verraten, ein neuer Versuch ist möglich.
 - **Zwei Schritte je Karte** (Wert `zweiterSchritt` in `docs/inhalte.js`): erst „Passt / Passt nicht“, dann das Bedürfnis aus
   STAPEL. Die Erklärung erscheint erst nach Schritt 2.
-- **Herzen gegen Durchklicken** (Wert `herzen`, hier 2): Jeder Fehler kostet ein Herz. Sind alle Herzen weg, beginnt die
-  Übung von vorne – in neuer, zufälliger Reihenfolge (Wert `mischen`). Neuladen füllt die Herzen nicht auf.
+- **Herzen gegen Durchklicken** (Wert `herzen`, Teil 1: 3, Teil 2: 2): Jeder Fehler kostet ein Herz. Sind alle Herzen weg, beginnt die
+  Übung von vorne – in neuer, zufälliger Reihenfolge (Wert `mischen`); in Teil 2 nur Teil 2, Teil 1 bleibt gelöst. Neuladen füllt die Herzen nicht auf.
+- Die Lehrerseite zeigt Teil 1 und Teil 2 in zwei Spalten. Neustarts werden dort nicht angezeigt.
 - Erst wenn alle Karten gelöst sind, erscheinen „Übung abgeschlossen!“ und „Das Wichtigste in Kürze“. Wer einfach
   durchklickt (zu wenige Karten beim ersten Versuch richtig, Wert `mindestens`), bekommt „Hey, nicht einfach durchklicken!“.
 
@@ -84,7 +86,7 @@ docs/                    ← alles, was GitHub Pages veröffentlicht
   app.js, style.css      ← Übungen (Handy)
   lehrer.js, lehrer.css  ← Lehrerseite (Beamer)
   index.html             ← Startseite (nur Hinweis auf den QR-Code)
-  tb2ab1x.html           ← Übung (erzeugt mit werkzeuge/seiten_erzeugen.py)
+  tb2ab1x.html, tb2ab1y.html ← Teil 1 und Teil 2 (erzeugt mit werkzeuge/seiten_erzeugen.py)
   lehrer-tb2-ab1.html    ← Lehrerseite (ebenfalls erzeugt)
   sw.js                  ← Offline-Speicher (nach größeren Änderungen VERSION erhöhen)
 qr/                      ← QR-Codes

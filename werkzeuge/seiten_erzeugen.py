@@ -3,7 +3,7 @@ Aufruf: python3 werkzeuge/seiten_erzeugen.py   (nur nötig, wenn eine Übung daz
 from pathlib import Path
 
 DOCS = Path(__file__).resolve().parent.parent / "docs"
-IDS = ["tb2ab1x"]
+IDS = ["tb2ab1x", "tb2ab1y"]
 RAEUME = {"tb2-ab1": "Themenblock II – Bedürfnisse am Lebensende"}
 
 VORLAGE = """<!DOCTYPE html>

@@ -13,8 +13,8 @@ const DOCS = path.join(__dirname, '..', 'docs');
 const TYPEN = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png' };
 const SERVER = 'https://fortschritt.test';
 const SCHLUESSEL = 'test-schluessel';
-const IDS = ['tb2ab1x'];
-const ID = 'tb2ab1x', RAUM = 'tb2-ab1', LEHRER = 'lehrer-tb2-ab1.html';
+const IDS = ['tb2ab1x', 'tb2ab1y'];
+const ID = 'tb2ab1x', ID2 = 'tb2ab1y', RAUM = 'tb2-ab1', LEHRER = 'lehrer-tb2-ab1.html';
 
 function webserver() {
   return new Promise(ok => {
@@ -114,7 +114,7 @@ function fortschrittsServer() {
     pruefe(await page.locator('#name-bereich').isHidden(), 'A: ohne Server keine Namenseingabe');
     pruefe(await page.locator('.karte').count() === U0.karten.length, 'A: Anzahl Karten');
     pruefe(await page.locator('.schritt2:visible').count() === 0, 'A: Schritt 2 anfangs verborgen');
-    pruefe(await page.locator('.herz.voll').count() === 2, 'A: zwei volle Herzen');
+    pruefe(await page.locator('.herz.voll').count() === 3, 'A: Teil 1 mit drei Herzen');
     let ordnung = await reihenfolge(page);
     pruefe(ordnung.slice().sort((a, b) => a - b).join() === U0.karten.map(k => k.nummer).join(), 'A: Reihenfolge ist eine Mischung aller Karten');
     pruefe((await page.locator('.karte .nummer').allInnerTexts()).join() === '1,2,3,4,5,6,7,8,9,10', 'A: angezeigte Nummern laufen 1–10');
@@ -124,20 +124,23 @@ function fortschrittsServer() {
     const nr0 = ordnung[0], k0 = kartenDaten(nr0), el0 = karteNr(page, nr0);
     await el0.locator(`button[data-schritt="1"][data-kuerzel="${falsch1(k0)}"]`).click();
     pruefe((await el0.locator('.rueckmeldung').innerText()).includes('Tipp'), 'A: Tipp nach falscher Antwort in Schritt 1');
-    pruefe(await page.locator('.herz.voll').count() === 1, 'A: Fehler kostet ein Herz');
+    pruefe(await page.locator('.herz.voll').count() === 2, 'A: Fehler kostet ein Herz');
     // Schritt 1 richtig → Schritt 2 erscheint, Erklärung noch nicht
     await el0.locator(`button[data-schritt="1"][data-kuerzel="${[].concat(k0.richtig)[0]}"]`).click();
     pruefe(await el0.locator('.schritt2').isVisible(), 'A: nach Schritt 1 erscheint Schritt 2');
     pruefe(!(await el0.innerText()).includes(k0.erklaerung.replace(/\*\*/g, '').slice(0, 30)), 'A: Erklärung erst nach Schritt 2');
     pruefe((await el0.locator('.rueckmeldung').innerText()).includes('Schritt 2'), 'A: Hinweis auf Schritt 2');
-    // zweiter Fehler → keine Herzen mehr → Neustart nötig
-    await el0.locator(`button[data-schritt="2"][data-kuerzel="${falsch2(k0)}"]`).click();
+    // zweiter und dritter Fehler → keine Herzen mehr → Neustart nötig
+    const falscheB = U0.zweiterSchritt.knoepfe.map(b => b.kuerzel).filter(x => ![].concat(k0.bedarf).includes(x));
+    await el0.locator(`button[data-schritt="2"][data-kuerzel="${falscheB[0]}"]`).click();
+    pruefe(await page.locator('.herzen-weg').count() === 0, 'A: nach zwei Fehlern noch ein Herz');
+    await el0.locator(`button[data-schritt="2"][data-kuerzel="${falscheB[1]}"]`).click();
     pruefe(await page.locator('.herzen-weg').isVisible(), 'A: keine Herzen mehr → Hinweis erscheint');
     pruefe(await page.locator('.antwort:enabled').count() === 0, 'A: ohne Herzen keine Antworten mehr möglich');
     await page.reload();
     pruefe(await page.locator('.herzen-weg').isVisible(), 'A: Neuladen füllt die Herzen nicht auf');
     await page.click('#herzen-neu');
-    pruefe(await page.locator('.herzen-weg').count() === 0 && await page.locator('.herz.voll').count() === 2, 'A: Neustart mit zwei Herzen');
+    pruefe(await page.locator('.herzen-weg').count() === 0 && await page.locator('.herz.voll').count() === 3, 'A: Neustart mit drei Herzen');
     pruefe((await page.locator('#fortschritt-text').innerText()).startsWith('0 von') && await page.locator('.schritt2:visible').count() === 0, 'A: Neustart setzt alle Karten zurück');
 
     // alles richtig → Abschluss
@@ -151,7 +154,7 @@ function fortschrittsServer() {
     const vorMerksatz = await page.evaluate(() => { const w = document.querySelector('.weiter'), m = document.querySelector('.abschluss .merksatz'); return !!(w && m && (w.compareDocumentPosition(m) & Node.DOCUMENT_POSITION_FOLLOWING)); });
     pruefe(vorMerksatz, 'A: Weiter-Hinweis steht vor der Zusammenfassung');
     pruefe((await karteNr(page, 10).locator('.rueckmeldung').innerText()).includes('Schneiderin') === false && (await karteNr(page, 10).locator('.rueckmeldung').innerText()).includes('Zuhören'), 'A: Erklärung nach Schritt 2');
-    pruefe(await page.locator('a[href]').count() === 0, 'A: keine Links zu anderen Seiten');
+    pruefe(await page.locator('a[href]').count() === 1 && (await page.locator('a.weiter-knopf').getAttribute('href')) === ID2 + '.html', 'A: nur ein Link – „Weiter zu Teil 2“');
     const breit = await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
     pruefe(breit, 'A: kein waagerechtes Scrollen bei 360 px');
     const ueberlapp = await page.evaluate(() => {
@@ -175,7 +178,57 @@ function fortschrittsServer() {
     // mit genau einem Fehler geht es noch
     ordnung = await reihenfolge(page);
     for (const [i, nr] of ordnung.entries()) await loese(page, nr, i === 0 ? { fehler2: falsch2(kartenDaten(nr)) } : {});
-    pruefe(await page.locator('.herz.voll').count() === 1 && (await bereich.innerText()).includes('9 von 10'), 'A: mit einem Fehler fertig (ein Herz übrig, 9 von 10)');
+    pruefe(await page.locator('.herz.voll').count() === 2 && (await bereich.innerText()).includes('9 von 10'), 'A: mit einem Fehler fertig (zwei Herzen übrig, 9 von 10)');
+
+    // ---- Teil 2: STAPEL auswendig ----
+    const U2 = I[ID2];
+    await page.click('a.weiter-knopf');
+    await page.waitForURL('**/' + ID2 + '.html');
+    pruefe(await page.locator('.karte').count() === 6, 'A2: sechs Karten');
+    pruefe(await page.locator('.hilfe').count() === 0, 'A2: keine STAPEL-Hilfe in Teil 2');
+    pruefe(await page.locator('.herz.voll').count() === 2, 'A2: zwei Herzen');
+    pruefe((await page.locator('#anweisung').innerText()).includes('ohne'), 'A2: Hinweis „ohne auf dem AB nachzusehen“');
+    const ord2 = await reihenfolge(page);
+    const kA = U2.karten.find(k => k.nummer === ord2[0]), elA = karteNr(page, ord2[0]);
+    const falschA = U2.knoepfe.map(b => b.kuerzel).filter(x => x !== kA.richtig);
+    await elA.locator(`button[data-kuerzel="${falschA[0]}"]`).click();
+    const rmA = await elA.locator('.rueckmeldung').innerText();
+    pruefe(rmA.includes('Noch nicht richtig') && !rmA.includes('Tipp'), 'A2: nach Fehler nur „nochmal versuchen“, kein Tipp');
+    pruefe(await page.locator('.herz.voll').count() === 1, 'A2: Fehler kostet ein Herz');
+    await elA.locator(`button[data-kuerzel="${kA.richtig}"]`).click();
+    pruefe((await elA.locator('.rueckmeldung').innerText()).includes(kA.richtig + ' wie'), 'A2: „Richtig! S wie …“');
+    const kB = U2.karten.find(k => k.nummer === ord2[1]), elB = karteNr(page, ord2[1]);
+    await elB.locator(`button[data-kuerzel="${U2.knoepfe.map(b => b.kuerzel).find(x => x !== kB.richtig)}"]`).click();
+    pruefe(await page.locator('.herzen-weg').isVisible() && (await page.locator('.herzen-weg').innerText()).includes('Teil 1 bleibt gelöst'), 'A2: keine Herzen mehr → nur Teil 2 von vorne');
+    await page.click('#herzen-neu');
+    pruefe((await page.locator('#fortschritt-text').innerText()).startsWith('0 von 6') && await page.locator('.herz.voll').count() === 2, 'A2: Teil 2 neu mit zwei Herzen');
+    for (const nr of await reihenfolge(page)) {
+      const k = U2.karten.find(x => x.nummer === nr);
+      await karteNr(page, nr).locator(`button[data-kuerzel="${k.richtig}"]`).click();
+    }
+    pruefe((await page.locator('#merksatz-bereich').innerText()).includes('Sie kennen STAPEL'), 'A2: Abschluss Teil 2');
+    pruefe(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), 'A2: kein waagerechtes Scrollen');
+    const ueber2 = await page.evaluate(() => {
+      const b = [...document.querySelector('.karte .knoepfe').querySelectorAll('.antwort')].map(x => x.getBoundingClientRect());
+      for (let i = 0; i < b.length; i++) for (let j = i + 1; j < b.length; j++) {
+        const a = b[i], c = b[j];
+        if (a.left < c.right - 1 && c.left < a.right - 1 && a.top < c.bottom - 1 && c.top < a.bottom - 1) return true;
+      }
+      return b.some(r => r.width < 40);
+    });
+    pruefe(!ueber2, 'A2: sechs Buchstaben-Knöpfe nebeneinander, groß genug');
+    await page.goto(basis + ID + '.html');
+    pruefe((await page.locator('#fortschritt-text').innerText()).startsWith('10 von'), 'A2: Teil 1 bleibt gelöst');
+    // ohne Teil 1 ist Teil 2 gesperrt
+    const ctx2 = await browser.newContext({ viewport: { width: 360, height: 740 } });
+    await ctx2.route('**/einstellungen.js', async route => {
+      const antwort = await route.fetch();
+      await route.fulfill({ response: antwort, body: (await antwort.text()).replace(/serverAdresse: '[^']*'/, "serverAdresse: ''") });
+    });
+    const p2 = await ctx2.newPage();
+    await p2.goto(basis + ID2 + '.html');
+    pruefe(await p2.locator('.karte').count() === 0 && (await p2.locator('#anweisung').innerText()).includes('zuerst'), 'A2: ohne Teil 1 ist Teil 2 gesperrt');
+    await ctx2.close();
 
     await page.goto(basis + 'index.html');
     pruefe(await page.locator('a[href]').count() === 0, 'Startseite: keine Links zu den Übungen');
@@ -235,6 +288,17 @@ function fortschrittsServer() {
     for (const nr of [7, 8, 9, 10]) await loese(page, nr);
     await page.waitForTimeout(200);
     pruefe(fs1.posts[fs1.posts.length - 1].geloest === 10, 'B: fertige Übung gesendet');
+    // Teil 2: drei Karten, eine davon mit Fehler
+    await page.click('a.weiter-knopf');
+    await page.waitForURL('**/' + ID2 + '.html');
+    for (const nr of [1, 2, 3]) {
+      const k = I[ID2].karten.find(x => x.nummer === nr), el = karteNr(page, nr);
+      if (nr === 3) await el.locator('button[data-kuerzel="S"]').click();
+      await el.locator(`button[data-kuerzel="${k.richtig}"]`).click();
+    }
+    await page.waitForTimeout(200);
+    const t2 = fs1.posts[fs1.posts.length - 1];
+    pruefe(t2.uebung === ID2 && t2.raum === RAUM && t2.gesamt === 6 && t2.geloest === 3 && JSON.stringify(t2.falsch) === JSON.stringify(['3-S']), 'B: Teil 2 sendet eigenen Fortschritt: ' + JSON.stringify(t2));
     const breit = await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
     pruefe(breit, 'B: kein waagerechtes Scrollen');
     pruefe(fehler.length === 0, 'Teil B: keine Konsolenfehler / fremden Anfragen: ' + fehler.join(' | '));
@@ -272,7 +336,8 @@ function fortschrittsServer() {
     await page.goto(basis + LEHRER + '#k=' + SCHLUESSEL);
     await page.waitForSelector('.l-karte[data-uebung="' + ID + '"]');
     pruefe(!page.url().includes(SCHLUESSEL), 'C: Schlüssel verschwindet aus der Adresszeile');
-    pruefe(await page.locator('.l-karte').count() === 1, 'C: eine Übung');
+    pruefe(await page.locator('.l-karte').count() === 2, 'C: zwei Spalten (Teil 1 und Teil 2)');
+    pruefe(/^0 von 4 fertig · 1 dabei/.test(await page.locator('.l-karte[data-uebung="' + ID2 + '"] .l-zahl').innerText()), 'C: Teil 2: 0 von 4 fertig · 1 dabei');
     const a = page.locator('.l-karte[data-uebung="' + ID + '"]');
     const zahl = await a.locator('.l-zahl').innerText();
     pruefe(/^3 von 4 fertig · 1 dabei/.test(zahl), 'C: „3 von 4 fertig · 1 dabei“: ' + zahl);

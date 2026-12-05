@@ -72,7 +72,7 @@
   var wiederholung = null;
 
   function sende() {
-    if (!SERVER || !name || !U.raum) return;
+    if (!SERVER || !name || !U.raum || gesperrt) return;
     var daten = {
       raum: U.raum, uebung: id, geraet: geraetId(), name: name,
       geloest: anzahlGeloest(), gesamt: U.karten.length, erster: anzahlErsterVersuch(),
@@ -142,6 +142,18 @@
   // Vier Knöpfe mit mittellangen Beschriftungen: auf dem Handy 2 × 2 statt untereinander
   var zweiMalZwei = U.knoepfe.length === 4 && laengste <= 16;
 
+  // Voraussetzung (z. B. Teil 2 erst nach Teil 1): ohne gelöste Vorübung keine Karten
+  var gesperrt = false;
+  if (U.voraussetzung) {
+    var gl = lade(GELOEST, lokal()) || {};
+    if (!gl[U.voraussetzung]) {
+      gesperrt = true;
+      document.getElementById('anweisung').innerHTML = fmt(A.voraussetzungText);
+      document.getElementById('anweisung').className = 'anweisung gesperrt';
+      document.getElementById('noch-einmal').hidden = true;
+    }
+  }
+
   var kartenBox = document.getElementById('karten');
   var kartenEl = [];
 
@@ -152,7 +164,7 @@
     return '<button type="button" class="antwort" data-schritt="' + schritt + '" data-kuerzel="' + esc(b.kuerzel) + '">' +
       '<span class="symbol" aria-hidden="true"></span>' + inhalt + '</button>';
   }
-  U.karten.forEach(function (k, i) {
+  (gesperrt ? [] : U.karten).forEach(function (k, i) {
     var el = document.createElement('section');
     el.className = 'karte';
     el.setAttribute('data-nr', k.nummer);
@@ -174,6 +186,7 @@
     });
   });
   function ordne() { // Karten in der (gemischten) Reihenfolge anzeigen und durchnummerieren
+    if (gesperrt) return;
     S.reihenfolge.forEach(function (i, pos) {
       kartenBox.appendChild(kartenEl[i]);
       kartenEl[i].querySelector('.nummer').textContent = pos + 1;
@@ -182,7 +195,7 @@
 
   // ---------- Herzen ----------
   var herzAnzeige = null, herzWeg = null;
-  if (HERZEN) {
+  if (HERZEN && !gesperrt) {
     herzAnzeige = document.createElement('span');
     herzAnzeige.className = 'herzen';
     herzAnzeige.id = 'herzen';
@@ -210,7 +223,7 @@
       herzWeg.setAttribute('aria-labelledby', 'herzen-weg-titel');
       herzWeg.innerHTML = '<div class="herzen-weg-box"><p class="herzen-weg-symbol" aria-hidden="true">💔</p>' +
         '<h2 id="herzen-weg-titel">' + esc(A.herzenWegTitel) + '</h2>' +
-        '<p>' + fmt(ersetze(A.herzenWegText, { x: HERZEN })) + '</p>' +
+        '<p>' + fmt(ersetze(U.herzenWegText || A.herzenWegText, { x: HERZEN })) + '</p>' +
         '<button type="button" class="knopf" id="herzen-neu">' + esc(A.herzenWegKnopf) + '</button></div>';
       document.body.appendChild(herzWeg);
       document.getElementById('herzen-neu').addEventListener('click', zuruecksetzen);
@@ -286,7 +299,8 @@
       rm.innerHTML = '<p class="rm-kopf"><span aria-hidden="true">✓</span> ' + esc(A.richtigText) + ' ' + esc(A.schritt2Hinweis || '') + '</p>';
     } else if (z.falsch.length) {
       rm.className = 'rueckmeldung falsch';
-      rm.innerHTML = '<p class="rm-kopf"><span aria-hidden="true">✗</span> ' + esc(A.falschText) + '</p><p><strong>' + esc(A.tippVorwort) + '</strong> ' + fmt(k.tipp) + '</p>';
+      rm.innerHTML = '<p class="rm-kopf"><span aria-hidden="true">✗</span> ' + esc(A.falschText) + '</p>' +
+        (k.tipp ? '<p><strong>' + esc(A.tippVorwort) + '</strong> ' + fmt(k.tipp) + '</p>' : '');
     } else {
       rm.className = 'rueckmeldung';
       rm.innerHTML = '';
@@ -299,6 +313,7 @@
   }
 
   function aktualisiere(frisch) {
+    if (gesperrt) { document.querySelector('.fortschritt').hidden = true; return; }
     var n = U.karten.length, g = anzahlGeloest();
     document.getElementById('fortschritt-text').textContent = ersetze(A.fortschritt, { x: g, y: n });
     document.getElementById('fortschritt-balken').style.width = (100 * g / n) + '%';
@@ -318,7 +333,8 @@
       bereich.className = 'abschluss';
       bereich.innerHTML =
         '<div class="weiter" role="status"><p class="weiter-titel"><span aria-hidden="true">✓</span> ' + esc(A.fertigTitel) + '</p>' +
-        (U.danach ? '<p class="weiter-text">' + fmt(U.danach) + '</p>' : '') + '</div>' +
+        (U.danach ? '<p class="weiter-text">' + fmt(U.danach) + '</p>' : '') +
+        (U.weiter ? '<a class="knopf weiter-knopf" href="' + esc(U.weiter.ziel) + '.html">' + esc(U.weiter.text) + '</a>' : '') + '</div>' +
         '<div class="merksatz"><h2><span aria-hidden="true">📝</span> ' + esc(A.merksatzUeberschrift) + '</h2>' +
         '<p class="merksatz-text">' + fmt(U.merksatz) + '</p>' +
         '<p class="erster-versuch">' + esc(ersetze(A.ersterVersuch, { x: erster, y: n })) + '</p></div>';
@@ -393,7 +409,7 @@
       sende();
     });
   }
-  if (SERVER) {
+  if (SERVER && !gesperrt) {
     if (name) { zeigeName(); sende(); } else { frageName(); }
   }
 

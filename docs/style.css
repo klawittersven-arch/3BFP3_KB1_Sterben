@@ -188,3 +188,10 @@ a { color: var(--petrol); }
 .herzen-weg-box h2 { margin: 0 0 8px; font-size: 22px; color: var(--bernstein); }
 .herzen-weg-box p { margin: 0 0 14px; }
 .herzen-weg-box .knopf { width: 100%; }
+
+/* ---------- Teil 2: sechs Buchstaben-Knöpfe, Weiter-Knopf, gesperrte Übung ---------- */
+.knoepfe-6 { grid-template-columns: repeat(6, 1fr); }
+@media (max-width: 340px) { .knoepfe-6 { grid-template-columns: repeat(3, 1fr); } }
+.knoepfe-6 .antwort { font-size: 22px; padding: 8px 2px; }
+.weiter-knopf { width: 100%; margin-top: 12px; font-size: 19px; }
+.anweisung.gesperrt { padding: 16px; border-radius: 12px; background: var(--bernstein-hell); border: 3px solid var(--bernstein-rand); font-weight: 600; }

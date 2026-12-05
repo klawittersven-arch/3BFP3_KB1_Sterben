@@ -33,6 +33,9 @@
                    frage, knoepfe (kuerzel + text) und tipp (allgemeiner Tipp nach einem Fehler)
      herzen      – (optional) so viele Fehler sind erlaubt; sind alle Herzen weg, beginnt die Übung von vorne
      mischen     – (optional) true: Karten bei jedem Start in zufälliger Reihenfolge
+     weiter      – (optional) Knopf nach dem Lösen zur nächsten Übung: ziel (Kürzel) und text
+     voraussetzung – (optional) Kürzel einer Übung, die vorher gelöst sein muss
+     herzenWegText – (optional) eigener Text, wenn alle Herzen weg sind
      danach      – Hinweis nach dem Lösen: welche Aufgabe auf dem Arbeitsblatt jetzt dran ist
                    (Titel genau wie auf dem Arbeitsblatt).
 
@@ -42,7 +45,7 @@
      richtig     – Kürzel der richtigen Antwort, z. B. 'P'
                    (mehrere richtige Antworten: ['P', 'N'])
      erklaerung  – erscheint, wenn richtig geantwortet wurde
-     tipp        – erscheint nach einer falschen Antwort
+     tipp        – (optional) erscheint nach einer falschen Antwort
                    (die richtige Lösung wird nie direkt verraten)
      bedarf      – (nur mit zweiterSchritt) Kürzel der richtigen Antwort im zweiten Schritt, z. B. 'E' oder ['A', 'P']
      tipp2       – (optional) eigener Tipp nach einem Fehler im zweiten Schritt
@@ -86,7 +89,9 @@ var INHALTE = {
     herzenWegText: 'Sie haben {x} Fehler gemacht. Lesen Sie jede Situation genau, bevor Sie tippen. Die Übung beginnt von vorne – die Reihenfolge der Karten ändert sich.',
     herzenWegKnopf: 'Von vorne beginnen',
     // erscheint, wenn der erste Schritt richtig ist und der zweite noch fehlt
-    schritt2Hinweis: 'Jetzt noch Schritt 2.'
+    schritt2Hinweis: 'Jetzt noch Schritt 2.',
+    // erscheint, wenn eine Übung eine Voraussetzung hat (z. B. Teil 2 erst nach Teil 1)
+    voraussetzungText: 'Bitte lösen Sie zuerst **Teil 1**. Scannen Sie dazu den QR-Code auf Ihrem Arbeitsblatt.'
   },
 
   /* ========================================================================
@@ -96,8 +101,8 @@ var INHALTE = {
   tb2ab1x: {
     ab: 'Bedürfnisse am Lebensende',
     raum: 'tb2-ab1',
-    titel: 'Für die Schnellen: Passt das zur Begleitung?',
-    anweisung: 'Lesen Sie jede Situation. **1.** Passt das Verhalten der Pflegekraft zur Begleitung sterbender Menschen? **2.** Um welches Bedürfnis aus STAPEL geht es? Achtung: Sie haben nur **zwei Herzen** – bei jedem Fehler verlieren Sie eins.',
+    titel: 'Teil 1: Passt das zur Begleitung?',
+    anweisung: 'Lesen Sie jede Situation. **1.** Passt das Verhalten der Pflegekraft zur Begleitung sterbender Menschen? **2.** Um welches Bedürfnis aus STAPEL geht es? Achtung: Sie haben **drei Herzen** – bei jedem Fehler verlieren Sie eins.',
     knoepfe: [
       { kuerzel: 'P', text: 'Passt' },
       { kuerzel: 'N', text: 'Passt nicht' }
@@ -114,8 +119,9 @@ var INHALTE = {
       ],
       tipp: 'Lesen Sie die Situation noch einmal: Was ist dem Menschen hier wichtig? Die Hilfe oben zeigt alle sechs Bedürfnisse.'
     },
-    herzen: 2,
+    herzen: 3,
     mischen: true,
+    weiter: { ziel: 'tb2ab1y', text: 'Weiter zu Teil 2 →' },
     hilfe: {
       titel: 'Hilfe: die sechs Bedürfnisse am Lebensende (STAPEL)',
       punkte: [
@@ -161,6 +167,42 @@ var INHALTE = {
         tipp2: 'Frau Yilmaz erzählt von ihrem Leben.' }
     ],
     merksatz: 'Am Lebensende ist nicht mehr Heilung das Ziel, sondern **Würde, möglichst wenige Beschwerden und Lebensqualität – im Hier und Jetzt**. Der sterbende Mensch bestimmt den Weg: Pflegende fragen nach Wünschen, hören zu und lassen sich leiten.',
-    danach: 'Stark – Sie sind fertig! Vergleichen Sie Ihre Maßnahmen aus **Aufgabe 2** noch einmal mit den Erklärungen.'
+    danach: 'Teil 1 geschafft! Jetzt kommt **Teil 2**: Können Sie STAPEL schon auswendig?'
+  },
+
+  tb2ab1y: {
+    ab: 'Bedürfnisse am Lebensende',
+    raum: 'tb2-ab1',
+    titel: 'Teil 2: Können Sie STAPEL auswendig?',
+    voraussetzung: 'tb2ab1x',
+    anweisung: '**Hinweis:** Lösen Sie die folgenden 6 Aufgaben, **ohne** auf dem AB nachzusehen. So prüfen Sie, ob Sie die Bedeutung von STAPEL schon auswendig können. Tippen Sie jeweils auf den passenden Buchstaben. Sie haben **zwei Herzen**.',
+    knoepfe: [
+      { kuerzel: 'S', text: 'S' },
+      { kuerzel: 'T', text: 'T' },
+      { kuerzel: 'A', text: 'A' },
+      { kuerzel: 'P', text: 'P' },
+      { kuerzel: 'E', text: 'E' },
+      { kuerzel: 'L', text: 'L' }
+    ],
+    herzen: 2,
+    mischen: true,
+    herzenWegText: 'Sie haben {x} Fehler gemacht. Teil 2 beginnt von vorne – die Reihenfolge ändert sich. Teil 1 bleibt gelöst.',
+    mindestens: 0,
+    karten: [
+      { nummer: 1, text: 'Viele Sterbende haben Angst vor Schmerzen oder Atemnot. Sie brauchen eine gute Behandlung ihrer Schmerzen und Beschwerden.', richtig: 'S',
+        erklaerung: 'S wie **„Schmerzen und Beschwerden lindern“**' },
+      { nummer: 2, text: 'Der Mensch möchte wissen, was auf ihn zukommt, und planen, was nach dem Tod sein soll (z. B. Trauerfeier, Testament).', richtig: 'T',
+        erklaerung: 'T wie **„Sich auf den Tod vorbereiten können“**' },
+      { nummer: 3, text: 'Auf das Leben zurückblicken, Konflikte lösen, Zeit mit geliebten Menschen verbringen und Abschied nehmen. Glaube und Rituale können wichtig sein.', richtig: 'A',
+        erklaerung: 'A wie **„Das Leben abschließen“**' },
+      { nummer: 4, text: 'Als ganzer Mensch gesehen werden – nicht nur als „Kranke“ oder als Krankheit.', richtig: 'P',
+        erklaerung: 'P wie **„Als einzigartige Persönlichkeit wahrgenommen werden“**' },
+      { nummer: 5, text: 'Der Mensch entscheidet mit, z. B. über Behandlung, Pflege und Medikamente. Klare Absprachen nehmen Angst.', richtig: 'E',
+        erklaerung: 'E wie **„In Entscheidungen eingebunden sein“**' },
+      { nummer: 6, text: 'Noch etwas weitergeben: Wissen, Erinnerungen oder Dinge verschenken.', richtig: 'L',
+        erklaerung: 'L wie **„Einen Beitrag für andere leisten“**' }
+    ],
+    merksatz: '**S**chmerzen und Beschwerden lindern · sich auf den **T**od vorbereiten können · das Leben **a**bschließen · als einzigartige **P**ersönlichkeit wahrgenommen werden · in **E**ntscheidungen eingebunden sein · einen Beitrag für andere **l**eisten.',
+    danach: 'Stark – Sie kennen STAPEL! Vergleichen Sie jetzt Ihre Maßnahmen aus **Aufgabe 2** auf dem AB noch einmal mit den Erklärungen aus Teil 1.'
   }
 };
