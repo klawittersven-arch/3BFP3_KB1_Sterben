@@ -34,7 +34,15 @@ dieses Themenblocks.
 
 ## So funktioniert eine Übung
 
-- Beim ersten Öffnen geben die SuS **Vorname + Anfangsbuchstaben des Nachnamens** ein („Lena K.“).
+- **Name (seit Dezember 2026, `docs/anmeldung.js`):** Die Anweisung bittet um Vorname + ersten Buchstaben des Nachnamens,
+  angenommen wird aber auch **nur der Vorname** („Lena“). Gibt es den (Vor-)Namen in diesem Arbeitsblatt schon, fragt das Handy:
+  „Sind Sie das – z. B. auf einem anderen Handy oder Browser?“ → **Ja** = derselbe Eintrag; **Nein** = erst den Buchstaben des
+  Nachnamens ergänzen („Lena K.“), bei gleichem Buchstaben einen zweiten („Lena Ka.“).
+- **Ein Eintrag je Name, Stand nie rückwärts:** Der Server führt alles unter dem Namen zusammen – auch wenn jemand einen zweiten
+  Browser nutzt (z. B. Mini-Browser einer Scanner-App) oder der Browser nichts speichern kann. Wer fertig war, bleibt am Beamer
+  fertig, auch wenn er den QR-Code noch einmal scannt (neuer Tab beginnt bei 0). Früher entstanden in diesen Fällen doppelte
+  Namen bzw. „Fertige“ rutschten wieder nach hinten.
+- `docs/anmeldung.js` ist in allen Apps mit diesem Server **dieselbe Datei** – bei Änderungen überall gleich halten.
 - Karten mit Aussagen, darunter die Antwortknöpfe. **Richtig:** grün mit ✓ und Erklärung.
   **Falsch:** orange mit ✗ und Tipp – die Lösung wird nie verraten, ein neuer Versuch ist möglich.
 - **Freischalten** (Wert `freischalten`): Vor Teil 1 geben die SuS ihre fünf Buchstaben aus Aufgabe 1 vom Arbeitsblatt ein.

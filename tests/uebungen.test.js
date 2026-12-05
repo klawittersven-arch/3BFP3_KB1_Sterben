@@ -29,42 +29,8 @@ function webserver() {
   });
 }
 
-// Nachgebildeter Fortschritts-Server (gleiche Schnittstelle wie server/src/index.js)
-function fortschrittsServer() {
-  const raeume = {};
-  const posts = [];
-  let nr = 0;
-  const kopf = { 'Access-Control-Allow-Origin': '*', 'Content-Type': 'application/json' };
-  return {
-    posts, raeume,
-    async route(route) {
-      const req = route.request();
-      const url = new URL(req.url());
-      if (req.method() === 'POST' && url.pathname === '/fortschritt') {
-        const d = JSON.parse(req.postData());
-        posts.push(d);
-        const r = raeume[d.raum] = raeume[d.raum] || {};
-        const p = r[d.geraet] = r[d.geraet] || { id: 'id' + (++nr), uebungen: {} };
-        p.name = d.name; p.t = Date.now();
-        p.uebungen[d.uebung] = { geloest: d.geloest, gesamt: d.gesamt, erster: d.erster, falsch: d.falsch, t: Date.now() };
-        return route.fulfill({ status: 204, headers: kopf });
-      }
-      if (req.method() === 'GET' && url.pathname === '/stand') {
-        if (url.searchParams.get('k') !== SCHLUESSEL) return route.fulfill({ status: 401, headers: kopf, body: '{}' });
-        const r = raeume[url.searchParams.get('raum')] || {};
-        return route.fulfill({ status: 200, headers: kopf, body: JSON.stringify({ jetzt: Date.now(), eintraege: Object.values(r) }) });
-      }
-      if (req.method() === 'POST' && (url.pathname === '/leeren' || url.pathname === '/entfernen')) {
-        const d = JSON.parse(req.postData());
-        if (d.k !== SCHLUESSEL) return route.fulfill({ status: 401, headers: kopf });
-        const r = raeume[d.raum] || {};
-        for (const g of Object.keys(r)) if (url.pathname === '/leeren' || r[g].id === d.id) delete r[g];
-        return route.fulfill({ status: 204, headers: kopf });
-      }
-      return route.fulfill({ status: 404, headers: kopf });
-    }
-  };
-}
+// Nachgebildeter Server mit der echten Worker-Logik (Kopie in tests/server-logik.mjs)
+const fortschrittsServer = require('./server-nachbau');
 
 (async () => {
   global.window = {};
@@ -355,7 +321,7 @@ function fortschrittsServer() {
   }
 
   /* ---------------- Teil B: Namenseingabe und Fortschritt senden ---------------- */
-  const fs1 = fortschrittsServer();
+  const fs1 = await fortschrittsServer(SCHLUESSEL, path.join(__dirname, 'server-logik.mjs'));
   async function kontextMitServer(optionen) {
     const ctx = await browser.newContext(optionen);
     await ctx.route('**/einstellungen.js', async route => {
@@ -375,13 +341,14 @@ function fortschrittsServer() {
     await page.goto(basis + ID + '.html');
     pruefe(await page.locator('#name-bereich').isVisible(), 'B: Namenseingabe erscheint');
     pruefe(await page.locator('#uebung-teil').isHidden(), 'B: Karten erst nach dem Namen');
-    for (const falscherName of ['Lena', 'L K.', 'Arsch K.', '<b>x</b> K.']) {
+    for (const falscherName of ['L', 'L K.', 'Arsch K.', '<b>x</b> K.', 'Lena 2']) {
       await page.fill('#name-feld', falscherName);
       await page.click('#name-form button[type=submit]');
       pruefe(await page.locator('#name-fehler').isVisible() && await page.locator('#uebung-teil').isHidden(), `B: ungültiger Name abgelehnt: ${falscherName}`);
     }
     await page.fill('#name-feld', '  lena   kraus ');
     await page.click('#name-form button[type=submit]');
+    await page.waitForTimeout(200);
     pruefe(await page.locator('#uebung-teil').isVisible(), 'B: Karten nach gültigem Namen sichtbar');
     pruefe((await page.locator('#name-zeile').innerText()).includes('Lena K.'), 'B: Name wird zu „Lena K.“');
     await freischalten(page);
@@ -400,6 +367,7 @@ function fortschrittsServer() {
     pruefe(await page.locator('#name-bereich').isVisible(), 'B: Name lässt sich ändern');
     await page.fill('#name-feld', 'Anna-Lena K.');
     await page.click('#name-form button[type=submit]');
+    await page.waitForTimeout(200);
     pruefe((await page.locator('#name-zeile').innerText()).includes('Anna-Lena K.'), 'B: geänderter Name');
     for (const nr of [7, 8, 9, 10]) await loese(page, nr);
     await page.waitForTimeout(200);
@@ -500,7 +468,7 @@ function fortschrittsServer() {
     pruefe(await page.locator('.l-besprechen').count() === 0, 'C: Besprechen schließen mit Esc');
     pruefe((await page.locator('#l-status').innerText()).includes('4 angemeldet'), 'C: Statuszeile');
     await page.screenshot({ path: path.join(__dirname, 'lehrer-tb2-ab1.png') });
-    fs1.raeume[RAUM]['f'.repeat(32)] = { id: 'neu1', name: 'Paul F.', t: Date.now(), uebungen: { [ID]: { geloest: 10, gesamt: 10, erster: 10, falsch: [], t: Date.now() } } };
+    fs1.setze(RAUM, 'Paul F.', { [ID]: { geloest: 10, gesamt: 10, erster: 10, falsch: [], t: Date.now() } });
     await page.waitForTimeout(5600);
     pruefe(/^4 von 5 fertig/.test(await a.locator('.l-zahl').innerText()), 'C: Anzeige aktualisiert sich selbst');
     await a.locator('.l-pille', { hasText: 'Paul F.' }).locator('.l-weg').click({ force: true });

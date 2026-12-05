@@ -42,6 +42,7 @@ VORLAGE = """<!DOCTYPE html>
 <noscript><p class="inhalt">Bitte aktivieren Sie JavaScript, um die Übung zu bearbeiten.</p></noscript>
 <script src="einstellungen.js"></script>
 <script src="inhalte.js"></script>
+<script src="anmeldung.js"></script>
 <script src="{skript}"></script>
 </body>
 </html>

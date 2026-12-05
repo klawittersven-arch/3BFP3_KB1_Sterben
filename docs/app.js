@@ -10,11 +10,9 @@
   var Z = U.zweiterSchritt || null;   // optional: zweite Frage je Karte (z. B. Bedürfnis aus STAPEL)
   var HERZEN = Number(U.herzen) || 0; // 0 = ohne Herzen; sonst: bei 0 Herzen beginnt die Übung von vorne
   // Übungsstände getrennt von der Parkinson-App (gleiche Domain klawittersven-arch.github.io).
-  // Name und Geräte-Kennung bewusst gemeinsam: Wer den Namen schon eingegeben hat, muss es nicht noch einmal.
+  // Name und Geräte-Kennung bewusst gemeinsam (anmeldung.js): Wer den Namen schon eingegeben hat, muss es nicht noch einmal.
   var SPEICHER = 'kb1-sterben-' + id;
   var GELOEST = 'kb1-sterben-geloest';
-  var NAME = 'kb1-parkinson-name';
-  var GERAET = 'kb1-parkinson-geraet';
   var SERVER = String(E.serverAdresse || '').replace(/\/+$/, '');
 
   // ---------- Hilfsfunktionen ----------
@@ -41,56 +39,17 @@
   }
   function lokal() { try { return window.localStorage; } catch (e) { return null; } }
 
-  // ---------- Name und Fortschrittsanzeige ----------
-  // Name: „Vorname X.“ – nur nötig, wenn in einstellungen.js eine serverAdresse steht.
-  function normalisiereName(roh) {
-    var t = String(roh || '').replace(/\s+/g, ' ').trim();
-    var m = t.match(/^(.+) (\S)[^ ]*$/); // „Lena Kraus“ wird zu „Lena K.“
-    if (!m) return null;
-    var vor = m[1].charAt(0).toUpperCase() + m[1].slice(1);
-    var name = vor + ' ' + m[2].toUpperCase() + '.';
-    if (name.length > 24 || !/^\p{L}[\p{L}' -]*\p{L} \p{L}\.$/u.test(name)) return null;
-    var flach = name.toLowerCase().replace(/[^\p{L}]/gu, '');
-    var sperr = (E.sperrwoerter || []).some(function (w) { return flach.indexOf(w) >= 0; });
-    return sperr ? null : name;
-  }
-  function geraetId() {
-    var l = lokal(), g = null;
-    try { g = l && l.getItem(GERAET); } catch (e) { g = null; }
-    if (g && /^[a-f0-9]{16,64}$/.test(g)) return g;
-    var b = new Uint8Array(16);
-    try { window.crypto.getRandomValues(b); } catch (e) { for (var i = 0; i < 16; i++) b[i] = Math.floor(Math.random() * 256); }
-    g = Array.prototype.map.call(b, function (x) { return ('0' + x.toString(16)).slice(-2); }).join('');
-    try { if (l) l.setItem(GERAET, g); } catch (e) { /* egal */ }
-    return g;
-  }
-  function gespeicherterName() {
-    var l = lokal();
-    try { return l ? normalisiereName(l.getItem(NAME)) : null; } catch (e) { return null; }
-  }
-  var name = SERVER ? gespeicherterName() : null;
-  var wiederholung = null;
-
-  function sende() {
-    if (!SERVER || !name || !U.raum || gesperrt) return;
-    var daten = {
-      raum: U.raum, uebung: id, geraet: geraetId(), name: name,
-      geloest: anzahlGeloest(), gesamt: U.karten.length, erster: anzahlErsterVersuch(),
+  // ---------- Fortschrittsanzeige ----------
+  // Name, Anmeldung und Senden übernimmt anmeldung.js (gemeinsam für alle Übungen).
+  var anmeldung = null;
+  function sende() { if (anmeldung && !gesperrt) anmeldung.sende(); }
+  function stand() {
+    return {
+      uebung: id, geloest: anzahlGeloest(), gesamt: U.karten.length, erster: anzahlErsterVersuch(),
       // je Karte und Schritt die zuerst gewählte falsche Antwort, z. B. "2-P" oder "2-BS" (zweiter Schritt);
       // bleibt auch nach einem Neustart (keine Herzen mehr) erhalten – für die Besprechung am Beamer
       falsch: Object.keys(S.fehler).map(function (k) { return k.split('|')[0] + '-' + S.fehler[k]; }).slice(0, 50)
     };
-    var ok = function (r) { if (!r.ok) throw new Error('Status ' + r.status); };
-    try {
-      fetch(SERVER + '/fortschritt', {
-        method: 'POST', headers: { 'Content-Type': 'text/plain' },
-        body: JSON.stringify(daten), keepalive: true
-      }).then(ok).catch(spaeter);
-    } catch (e) { spaeter(); }
-  }
-  function spaeter() { // ohne Verbindung: in 10 s noch einmal den aktuellen Stand senden
-    if (wiederholung) return;
-    wiederholung = setTimeout(function () { wiederholung = null; sende(); }, 10000);
   }
 
   // ---------- Zustand ----------
@@ -460,42 +419,11 @@
     pruefeSperre();
   }
 
-  // ---------- Namenseingabe ----------
-  function zeigeName() {
-    nameZeile.hidden = false;
-    nameZeile.innerHTML = esc(ersetze(A.nameAnzeige, { x: name })) +
-      ' · <button type="button" class="link-knopf" id="name-aendern">' + esc(A.nameAendern) + '</button>';
-    document.getElementById('name-aendern').addEventListener('click', frageName);
-  }
-  function frageName() {
-    uebungTeil.hidden = true;
-    nameZeile.hidden = true;
-    nameBereich.hidden = false;
-    nameBereich.innerHTML = '<h2>' + esc(A.nameTitel) + '</h2><p>' + fmt(A.nameText) + '</p>' +
-      '<form id="name-form" novalidate><label for="name-feld" class="unsichtbar">Name</label>' +
-      '<input id="name-feld" type="text" autocomplete="off" autocapitalize="words" spellcheck="false" maxlength="30" placeholder="' + esc(A.nameBeispiel) + '" value="' + esc(name || '') + '">' +
-      '<p class="name-fehler" id="name-fehler" role="alert" hidden></p>' +
-      '<button type="submit" class="knopf">' + esc(A.nameKnopf) + '</button></form>' +
-      '<p class="hinweis-klein">' + esc(A.nameDatenschutz) + '</p>';
-    var feld = document.getElementById('name-feld');
-    document.getElementById('name-form').addEventListener('submit', function (ev) {
-      ev.preventDefault();
-      var n = normalisiereName(feld.value);
-      var f = document.getElementById('name-fehler');
-      if (!n) { f.textContent = A.nameFehler; f.hidden = false; feld.focus(); return; }
-      name = n;
-      var l = lokal();
-      try { if (l) l.setItem(NAME, n); } catch (e) { /* egal */ }
-      nameBereich.hidden = true;
-      nameBereich.innerHTML = '';
-      uebungTeil.hidden = false;
-      zeigeName();
-      sende();
-    });
-  }
-  if (SERVER && !gesperrt) {
-    if (name) { zeigeName(); sende(); } else { frageName(); }
-  }
+  // ---------- Namenseingabe (anmeldung.js) ----------
+  anmeldung = KB1Anmeldung({
+    server: SERVER, raum: U.raum, texte: A, sperrwoerter: E.sperrwoerter, aktiv: !gesperrt,
+    bereich: nameBereich, zeile: nameZeile, uebung: uebungTeil, stand: stand
+  });
 
   if ('serviceWorker' in navigator && location.protocol === 'https:') {
     navigator.serviceWorker.register('sw.js').catch(function () { /* egal */ });

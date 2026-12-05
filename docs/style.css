@@ -248,3 +248,10 @@ a { color: var(--petrol); }
 .haken-zeichen:empty { display: none; }
 .wortliste li.gefunden { border-color: var(--gruen); background: var(--gruen-hell); color: var(--gruen); text-decoration: line-through; }
 .haken-zeichen { display: inline-block; width: 1em; text-align: center; }
+
+/* ---------- Rückfrage bei gleichem Namen (anmeldung.js) ---------- */
+.konflikt-knoepfe { display: grid; gap: 8px; margin-top: 12px; }
+.konflikt-knoepfe .knopf { width: 100%; }
+.konflikt-knoepfe .knopf-zweit { margin-top: 0; }
+.name-hinweis { margin: 0 0 8px; padding: 10px 12px; border-radius: 8px; background: var(--bernstein-hell); border-left: 6px solid var(--bernstein-rand); }
+.knopf:disabled { opacity: .6; cursor: wait; }
