@@ -8,15 +8,15 @@
  *    lässt den Stand nie zurückgehen (wer fertig war, bleibt fertig).
  *  - Ohne Verbindung geht es trotzdem weiter; gesendet wird, sobald das Netz wieder da ist.
  *
- * Aufruf:  var anm = KB1Anmeldung({ server, raum, texte, sperrwoerter, bereich, zeile, uebung, stand, aktiv });
+ * Aufruf:  var anm = KB1Anmeldung({ server, raum, texte, sperrwoerter, bereich, zeile, uebung, stand, aktiv,
+ *                                    schluessel, klassen });
  *          anm.sende()   – nach jeder Antwort aufrufen
- *   stand() liefert { uebung, geloest, gesamt, erster, falsch } */
+ *   stand()     liefert { uebung, geloest, gesamt, erster, falsch, … } – alle Felder werden mitgeschickt
+ *   schluessel  (optional) Speicherplätze { name, geraet, bestaetigt, klasse } – Standard: kb1-parkinson-…
+ *   klassen     (optional) [{ kuerzel, name }] – dann wählen die SuS ihre Klasse, Raum = Klasse + '-' + raum */
 (function () {
   'use strict';
 
-  var NAME = 'kb1-parkinson-name';
-  var GERAET = 'kb1-parkinson-geraet';
-  var BESTAETIGT = 'kb1-parkinson-bestaetigt'; // je Raum: dieser Name gehört zu diesem Browser
   var VERSION = 2;
   var WARTEZEIT_MS = 6000;
 
@@ -64,7 +64,7 @@
   function schluessel(name) { return String(name).toLocaleLowerCase('de'); }
   function vorname(name) { return String(name).replace(/ \p{L}{1,2}\.$/u, ''); }
 
-  var kennung = null;
+  var kennung = null, GERAET = 'kb1-parkinson-geraet';
   function geraetId() {
     if (kennung) return kennung;
     var g = lies(GERAET);
@@ -77,30 +77,38 @@
     kennung = g;   // bleibt in dieser Seite gleich, auch wenn der Browser nichts speichern kann
     return g;
   }
-  function bestaetigtListe() { try { return JSON.parse(lies(BESTAETIGT) || '{}') || {}; } catch (e) { return {}; } }
-
   window.KB1Anmeldung = function (o) {
     var A = o.texte, SERVER = String(o.server || '').replace(/\/+$/, '');
-    var name = null, bestaetigt = false, wiederholung = null, laeuft = false, nochmal = false;
-    var api = { sende: function () {}, name: function () { return name; } };
+    var S = o.schluessel || {};
+    var NAME = S.name || 'kb1-parkinson-name';
+    var BESTAETIGT = S.bestaetigt || 'kb1-parkinson-bestaetigt'; // je Raum: dieser Name gehört zu diesem Browser
+    var KLASSE = S.klasse || 'kb1-parkinson-klasse';
+    GERAET = S.geraet || GERAET;
+    var KLASSEN = o.klassen && o.klassen.length ? o.klassen : null;
+    var name = null, klasse = null, bestaetigt = false, wiederholung = null, laeuft = false, nochmal = false;
+    var api = { sende: function () {}, name: function () { return name; }, geraet: geraetId };
     if (!SERVER || !o.raum || o.aktiv === false) return api;
 
+    function klasseName(k) { var x = (KLASSEN || []).filter(function (y) { return y.kuerzel === k; })[0]; return x ? x.name : null; }
+    function raum() { return KLASSEN ? klasse + '-' + o.raum : o.raum; }
+    function bestaetigtListe() { try { return JSON.parse(lies(BESTAETIGT) || '{}') || {}; } catch (e) { return {}; } }
     var gespeichert = normalisiere(lies(NAME), o.sperrwoerter);
-    function istBestaetigt() { return bestaetigt || (name && bestaetigtListe()[o.raum] === schluessel(name)); }
+    if (KLASSEN) { klasse = lies(KLASSE); if (!klasseName(klasse)) { klasse = null; gespeichert = null; } }
+    function istBestaetigt() { return bestaetigt || (name && bestaetigtListe()[raum()] === schluessel(name)); }
     function merkeBestaetigt() {
       bestaetigt = true;
-      var l = bestaetigtListe(); l[o.raum] = schluessel(name);
+      var l = bestaetigtListe(); l[raum()] = schluessel(name);
       schreib(BESTAETIGT, JSON.stringify(l));
     }
 
     // ---------- Senden ----------
     function daten(mitBestaetigung) {
-      var s = o.stand();
-      return {
-        raum: o.raum, uebung: s.uebung, geraet: geraetId(), name: name,
-        geloest: s.geloest, gesamt: s.gesamt, erster: s.erster, falsch: (s.falsch || []).slice(0, 50),
-        v: VERSION, bestaetigt: !!mitBestaetigung
-      };
+      var s = o.stand(), d = {};
+      for (var k in s) if (Object.prototype.hasOwnProperty.call(s, k)) d[k] = s[k];
+      d.falsch = (s.falsch || []).slice(0, 50);
+      d.raum = raum(); d.geraet = geraetId(); d.name = name;
+      d.v = VERSION; d.bestaetigt = !!mitBestaetigung;
+      return d;
     }
     // fertig(art, inhalt): 'ok' | 'konflikt' (inhalt = {art, namen}) | 'ungueltig' | 'netz'
     function post(mitBestaetigung, fertig) {
@@ -143,7 +151,7 @@
       o.bereich.innerHTML = '';
       o.uebung.hidden = false;
       o.zeile.hidden = false;
-      o.zeile.innerHTML = esc(ersetze(A.nameAnzeige, { x: name })) +
+      o.zeile.innerHTML = esc(ersetze(A.nameAnzeige, { x: name, y: klasseName(klasse) || '' })) +
         ' · <button type="button" class="link-knopf" id="name-aendern">' + esc(A.nameAendern) + '</button>';
       document.getElementById('name-aendern').addEventListener('click', function () { frage(name, null); });
     }
@@ -172,6 +180,10 @@
         (hinweis ? '<p class="name-hinweis">' + fmt(hinweis) + '</p>' : '<p>' + fmt(A.nameText) + '</p>') +
         '<form id="name-form" novalidate><label for="name-feld" class="unsichtbar">Name</label>' +
         '<input id="name-feld" type="text" autocomplete="off" autocapitalize="words" spellcheck="false" maxlength="30" placeholder="' + esc(A.nameBeispiel) + '" value="' + esc(vorschlag || '') + '">' +
+        (KLASSEN ? '<fieldset class="klassen"><legend>' + esc(A.klasseFrage) + '</legend>' + KLASSEN.map(function (k) {
+          return '<label class="klasse-wahl"><input type="radio" name="klasse" value="' + esc(k.kuerzel) + '"' +
+            (k.kuerzel === klasse ? ' checked' : '') + '><span>' + esc(k.name) + '</span></label>';
+        }).join('') + '</fieldset>' : '') +
         '<p class="name-fehler" id="name-fehler" role="alert"' + (fehler ? '' : ' hidden') + '>' + esc(fehler || '') + '</p>' +
         '<button type="submit" class="knopf">' + esc(A.nameKnopf) + '</button></form>' +
         '<p class="hinweis-klein">' + esc(A.nameDatenschutz) + '</p>';
@@ -181,6 +193,11 @@
         ev.preventDefault();
         var n = normalisiere(feld.value, o.sperrwoerter), f = document.getElementById('name-fehler');
         if (!n) { f.textContent = A.nameFehler; f.hidden = false; feld.focus(); return; }
+        if (KLASSEN) {
+          var gew = o.bereich.querySelector('input[name=klasse]:checked');
+          if (!gew || !klasseName(gew.value)) { f.textContent = A.klasseFehler; f.hidden = false; return; }
+          if (gew.value !== klasse) { klasse = gew.value; schreib(KLASSE, klasse); }
+        }
         anmelden(n, false, ev.target.querySelector('button[type=submit]'));
       });
     }
