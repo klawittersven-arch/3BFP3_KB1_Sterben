@@ -148,3 +148,43 @@ a { color: var(--petrol); }
 .weiter-titel { margin: 0 0 6px; font-size: 22px; font-weight: 800; color: var(--gruen); }
 .weiter-text { margin: 0; font-size: 19px; font-weight: 600; line-height: 1.4; }
 .weiter-text strong { color: var(--dunkelpetrol); }
+
+/* ---------- Zweiter Schritt (z. B. Bedürfnis aus STAPEL) ---------- */
+.schritt2 { margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--rand); }
+.schritt2-frage { margin: 0 0 8px; font-weight: 700; color: var(--dunkelpetrol); }
+.schritt-nr {
+  display: inline-block; min-width: 26px; height: 26px; line-height: 26px; margin-right: 8px;
+  border-radius: 13px; text-align: center; background: var(--petrol); color: #fff; font-size: 15px;
+}
+.knoepfe-stapel { grid-template-columns: repeat(3, 1fr); }
+@media (max-width: 400px) { .knoepfe-stapel { grid-template-columns: 1fr 1fr; } }
+.knoepfe-stapel .antwort { flex-direction: row; padding: 6px 4px; }
+.knoepfe-stapel .beschriftung { display: flex; flex-direction: column; align-items: center; line-height: 1.15; }
+.knoepfe-stapel .buchstabe { font-size: 22px; }
+.knoepfe-stapel .wort { font-size: 14px; font-weight: 600; }
+.rueckmeldung.zwischen { background: var(--gruen-hell); border-left: 6px solid var(--gruen); }
+.rueckmeldung.zwischen .rm-kopf { color: var(--gruen); margin: 0; }
+
+/* ---------- Herzen ---------- */
+.herzen { display: inline-flex; gap: 2px; font-size: 24px; line-height: 1; white-space: nowrap; }
+.herz.voll { color: #C62828; }
+.herz.leer { color: #9AA9AD; }
+.herzen.wackeln { animation: wackeln .5s; }
+@keyframes wackeln {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-6px); } 40% { transform: translateX(6px); }
+  60% { transform: translateX(-4px); } 80% { transform: translateX(4px); }
+}
+@media (prefers-reduced-motion: reduce) { .herzen.wackeln { animation: none; } }
+.herzen-weg {
+  position: fixed; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center;
+  padding: 16px; background: rgba(22, 38, 42, .6);
+}
+.herzen-weg-box {
+  max-width: 420px; width: 100%; padding: 20px; border-radius: 14px; text-align: center;
+  background: #fff; border: 4px solid var(--bernstein-rand);
+}
+.herzen-weg-symbol { font-size: 44px; margin: 0 0 4px; }
+.herzen-weg-box h2 { margin: 0 0 8px; font-size: 22px; color: var(--bernstein); }
+.herzen-weg-box p { margin: 0 0 14px; }
+.herzen-weg-box .knopf { width: 100%; }

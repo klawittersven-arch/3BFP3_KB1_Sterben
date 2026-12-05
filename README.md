@@ -10,7 +10,7 @@ Die SuS gelangen **nur über die QR-Codes** zu den Übungen. Die Startseite
 
 | Arbeitsblatt | Übung | Adresse (QR-Code in `qr/`) |
 |---|---|---|
-| AB „Sterbende Menschen begleiten – Was brauchen Menschen am Lebensende?“ | Für die Schnellen: Passt das zur Begleitung? (✓ Passt / ✗ Passt nicht) – nach Aufgabe 2 | `…/tb2ab1x.html` |
+| AB „Sterbende Menschen begleiten – Was brauchen Menschen am Lebensende?“ | Für die Schnellen: Passt das zur Begleitung? – je Karte 1. Passt / Passt nicht, 2. welches Bedürfnis aus STAPEL; zwei Herzen – nach Aufgabe 2 | `…/tb2ab1x.html` |
 
 **Lehrerseite (Beamer):** `https://klawittersven-arch.github.io/3BFP3_KB1_Sterben/lehrer-tb2-ab1.html#k=IHR-SCHLÜSSEL`
 (gleicher Schlüssel wie bei der Parkinson-App; ist er in diesem Browser schon gespeichert, reicht die Adresse ohne `#k=…`).
@@ -35,6 +35,10 @@ dieses Themenblocks.
 - Beim ersten Öffnen geben die SuS **Vorname + Anfangsbuchstaben des Nachnamens** ein („Lena K.“).
 - Karten mit Aussagen, darunter die Antwortknöpfe. **Richtig:** grün mit ✓ und Erklärung.
   **Falsch:** orange mit ✗ und Tipp – die Lösung wird nie verraten, ein neuer Versuch ist möglich.
+- **Zwei Schritte je Karte** (Wert `zweiterSchritt` in `docs/inhalte.js`): erst „Passt / Passt nicht“, dann das Bedürfnis aus
+  STAPEL. Die Erklärung erscheint erst nach Schritt 2.
+- **Herzen gegen Durchklicken** (Wert `herzen`, hier 2): Jeder Fehler kostet ein Herz. Sind alle Herzen weg, beginnt die
+  Übung von vorne – in neuer, zufälliger Reihenfolge (Wert `mischen`). Neuladen füllt die Herzen nicht auf.
 - Erst wenn alle Karten gelöst sind, erscheinen „Übung abgeschlossen!“ und „Das Wichtigste in Kürze“. Wer einfach
   durchklickt (zu wenige Karten beim ersten Versuch richtig, Wert `mindestens`), bekommt „Hey, nicht einfach durchklicken!“.
 

@@ -198,6 +198,19 @@
         '<span class="l-b-text">' + esc(b.text) + '</span>' +
         '<span class="l-b-zahl">' + (n ? n + '× zuerst gewählt' : '') + '</span></div>';
     }).join('');
+    // zweiter Schritt (z. B. Bedürfnis aus STAPEL): Fehler sind als "B" + Kürzel gespeichert
+    var Z2 = U.zweiterSchritt;
+    var knoepfe2 = '';
+    if (Z2) {
+      var bedarf = Array.isArray(k.bedarf) ? k.bedarf : [k.bedarf];
+      knoepfe2 = '<p class="l-b-schritt">' + esc(Z2.frage) + '</p><div class="l-b-knoepfe l-b-knoepfe-2">' + Z2.knoepfe.map(function (b) {
+        var n = o.wahl['B' + b.kuerzel] || 0;
+        var istRichtig = bedarf.indexOf(b.kuerzel) >= 0;
+        return '<div class="l-b-antwort' + (istRichtig ? ' l-b-loesung' : '') + (n ? ' l-b-gewaehlt' : '') + '">' +
+          '<span class="l-b-text">' + esc(b.kuerzel + ' – ' + b.text) + '</span>' +
+          '<span class="l-b-zahl">' + (n ? n + '× zuerst gewählt' : '') + '</span></div>';
+      }).join('') + '</div>';
+    }
     var gewaehlt = U.knoepfe.filter(function (b) { return o.wahl[b.kuerzel]; });
     var frage = gewaehlt.length === 1 ? 'Was spricht für „' + gewaehlt[0].text + '“ – und was dagegen?' :
       'Was spricht für die gewählten Antworten – und was dagegen?';
@@ -205,7 +218,7 @@
     ansicht.innerHTML = '<div class="l-b-kopf"><span>' + esc(U.titel) + ' · Karte ' + o.nr + ' · beim ersten Versuch ' +
       o.anzahl + '× falsch</span><button type="button" class="l-knopf l-zweit" id="l-b-zu">Schließen</button></div>' +
       '<p class="l-b-aussage">' + esc(k.text).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>') + '</p>' +
-      '<div class="l-b-knoepfe">' + knoepfe + '</div>' +
+      '<div class="l-b-knoepfe">' + knoepfe + '</div>' + knoepfe2 +
       '<p class="l-b-frage">' + esc(frage) + '</p>' +
       '<div class="l-b-erklaerung" hidden><strong>✓ Lösung:</strong> ' +
       esc(erklaerung).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>') + '</div>' +

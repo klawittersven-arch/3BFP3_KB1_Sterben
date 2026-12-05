@@ -7,6 +7,8 @@
   var E = window.EINSTELLUNGEN || {};
   var id = document.body.getAttribute('data-uebung');
   var U = INHALTE[id];
+  var Z = U.zweiterSchritt || null;   // optional: zweite Frage je Karte (z. B. Bedürfnis aus STAPEL)
+  var HERZEN = Number(U.herzen) || 0; // 0 = ohne Herzen; sonst: bei 0 Herzen beginnt die Übung von vorne
   // Übungsstände getrennt von der Parkinson-App (gleiche Domain klawittersven-arch.github.io).
   // Name und Geräte-Kennung bewusst gemeinsam: Wer den Namen schon eingegeben hat, muss es nicht noch einmal.
   var SPEICHER = 'kb1-sterben-' + id;
@@ -26,6 +28,7 @@
     return s.replace(/\{(\w)\}/g, function (m, k) { return w[k] !== undefined ? w[k] : m; });
   }
   function richtigeListe(k) { return Array.isArray(k.richtig) ? k.richtig : [k.richtig]; }
+  function bedarfListe(k) { return Array.isArray(k.bedarf) ? k.bedarf : [k.bedarf]; }
   function erklaerungFuer(k, kuerzel) {
     if (k.erklaerung && typeof k.erklaerung === 'object') return k.erklaerung[kuerzel] || '';
     return k.erklaerung || '';
@@ -73,9 +76,9 @@
     var daten = {
       raum: U.raum, uebung: id, geraet: geraetId(), name: name,
       geloest: anzahlGeloest(), gesamt: U.karten.length, erster: anzahlErsterVersuch(),
-      // je Karte die zuerst gewählte falsche Antwort, z. B. "2-F" (für die Besprechung am Beamer)
-      falsch: zustand.map(function (z, i) { return z.falsch.length ? U.karten[i].nummer + '-' + z.falsch[0] : ''; })
-        .filter(function (x) { return x; })
+      // je Karte und Schritt die zuerst gewählte falsche Antwort, z. B. "2-P" oder "2-BS" (zweiter Schritt);
+      // bleibt auch nach einem Neustart (keine Herzen mehr) erhalten – für die Besprechung am Beamer
+      falsch: Object.keys(S.fehler).map(function (k) { return k.split('|')[0] + '-' + S.fehler[k]; }).slice(0, 50)
     };
     var ok = function (r) { if (!r.ok) throw new Error('Status ' + r.status); };
     try {
@@ -91,11 +94,28 @@
   }
 
   // ---------- Zustand ----------
-  function leererZustand() {
-    return U.karten.map(function () { return { geloest: false, falsch: [], gewaehlt: null }; });
+  // S.karten[i]: s1/s2 = erster/zweiter Schritt gelöst, falsch/falsch2 = falsche Antworten je Schritt
+  function neueReihenfolge() {
+    var r = U.karten.map(function (k, i) { return i; });
+    if (U.mischen) {
+      for (var i = r.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = r[i]; r[i] = r[j]; r[j] = t; }
+    }
+    return r;
   }
-  var zustand = lade(SPEICHER);
-  if (!zustand || zustand.length !== U.karten.length) zustand = leererZustand();
+  function leererZustand(fehler) {
+    return {
+      v: 2, herzen: HERZEN, reihenfolge: neueReihenfolge(), fehler: fehler || {},
+      karten: U.karten.map(function () { return { s1: false, s2: false, falsch: [], falsch2: [], gewaehlt: null, gewaehlt2: null }; })
+    };
+  }
+  function gueltig(x) {
+    if (!x || x.v !== 2 || !x.karten || x.karten.length !== U.karten.length || !x.reihenfolge || !x.fehler) return false;
+    var r = x.reihenfolge.slice().sort(function (a, b) { return a - b; });
+    return r.length === U.karten.length && r.every(function (v, i) { return v === i; });
+  }
+  function istGeloest(z) { return Z ? (z.s1 && z.s2) : z.s1; }
+  var S = lade(SPEICHER);
+  if (!gueltig(S)) S = leererZustand();
 
   // ---------- Seite aufbauen ----------
   var kopf = U.kopfzeile || A.kopfzeile; // Übungen späterer Themenblöcke haben eine eigene Kopfzeile
@@ -125,61 +145,145 @@
   var kartenBox = document.getElementById('karten');
   var kartenEl = [];
 
+  function knopfHtml(b, schritt) {
+    var inhalt = schritt === 2
+      ? '<span class="beschriftung"><strong class="buchstabe">' + esc(b.kuerzel) + '</strong><span class="wort">' + esc(b.text) + '</span></span>'
+      : '<span class="beschriftung">' + esc(b.text) + '</span>';
+    return '<button type="button" class="antwort" data-schritt="' + schritt + '" data-kuerzel="' + esc(b.kuerzel) + '">' +
+      '<span class="symbol" aria-hidden="true"></span>' + inhalt + '</button>';
+  }
   U.karten.forEach(function (k, i) {
     var el = document.createElement('section');
     el.className = 'karte';
+    el.setAttribute('data-nr', k.nummer);
     el.setAttribute('aria-labelledby', 'k' + i + '-text');
-    var knoepfe = U.knoepfe.map(function (b) {
-      return '<button type="button" class="antwort" data-kuerzel="' + esc(b.kuerzel) + '">' +
-        '<span class="symbol" aria-hidden="true"></span><span class="beschriftung">' + esc(b.text) + '</span></button>';
-    }).join('');
     el.innerHTML =
-      '<p class="karte-text" id="k' + i + '-text"><span class="nummer">' + esc(k.nummer) + '</span>' + fmt(k.text) + '</p>' +
-      '<div class="knoepfe knoepfe-' + U.knoepfe.length + (zweiMalZwei ? ' knoepfe-2x2' : (lang ? ' knoepfe-lang' : '')) + '" role="group" aria-label="Antwort zu Karte ' + esc(k.nummer) + '">' + knoepfe + '</div>' +
+      '<p class="karte-text" id="k' + i + '-text"><span class="nummer"></span>' + fmt(k.text) + '</p>' +
+      '<div class="knoepfe knoepfe-' + U.knoepfe.length + (zweiMalZwei ? ' knoepfe-2x2' : (lang ? ' knoepfe-lang' : '')) + '" role="group" aria-label="Antwort zu dieser Karte">' +
+      U.knoepfe.map(function (b) { return knopfHtml(b, 1); }).join('') + '</div>' +
+      (Z ? '<div class="schritt2" hidden><p class="schritt2-frage"><span class="schritt-nr">2</span>' + fmt(Z.frage) + '</p>' +
+        '<div class="knoepfe knoepfe-stapel" role="group" aria-label="' + esc(Z.frage) + '">' +
+        Z.knoepfe.map(function (b) { return knopfHtml(b, 2); }).join('') + '</div></div>' : '') +
       '<div class="rueckmeldung" role="status" aria-live="polite"></div>';
     kartenBox.appendChild(el);
     kartenEl.push(el);
     Array.prototype.forEach.call(el.querySelectorAll('.antwort'), function (btn) {
-      btn.addEventListener('click', function () { antworte(i, btn.getAttribute('data-kuerzel')); });
+      btn.addEventListener('click', function () {
+        antworte(i, btn.getAttribute('data-kuerzel'), Number(btn.getAttribute('data-schritt')));
+      });
     });
   });
-
-  // ---------- Antworten ----------
-  function antworte(i, kuerzel) {
-    var z = zustand[i];
-    if (z.geloest || z.falsch.indexOf(kuerzel) >= 0) return;
-    if (richtigeListe(U.karten[i]).indexOf(kuerzel) >= 0) {
-      z.geloest = true;
-      z.gewaehlt = kuerzel;
-    } else {
-      z.falsch.push(kuerzel);
-    }
-    speichere(SPEICHER, zustand);
-    zeichneKarte(i, true);
-    aktualisiere(true);
-    sende();
+  function ordne() { // Karten in der (gemischten) Reihenfolge anzeigen und durchnummerieren
+    S.reihenfolge.forEach(function (i, pos) {
+      kartenBox.appendChild(kartenEl[i]);
+      kartenEl[i].querySelector('.nummer').textContent = pos + 1;
+    });
   }
 
-  function zeichneKarte(i, frisch) {
-    var k = U.karten[i], z = zustand[i], el = kartenEl[i];
-    var rm = el.querySelector('.rueckmeldung');
-    Array.prototype.forEach.call(el.querySelectorAll('.antwort'), function (btn) {
+  // ---------- Herzen ----------
+  var herzAnzeige = null, herzWeg = null;
+  if (HERZEN) {
+    herzAnzeige = document.createElement('span');
+    herzAnzeige.className = 'herzen';
+    herzAnzeige.id = 'herzen';
+    document.querySelector('.fortschritt').appendChild(herzAnzeige);
+  }
+  function zeigeHerzen(verloren) {
+    if (!herzAnzeige) return;
+    var h = '';
+    for (var n = 0; n < HERZEN; n++) h += n < S.herzen ? '<span class="herz voll">♥</span>' : '<span class="herz leer">♡</span>';
+    herzAnzeige.innerHTML = h;
+    herzAnzeige.setAttribute('aria-label', ersetze(A.herzenLabel || 'Herzen: {x} von {y}', { x: S.herzen, y: HERZEN }));
+    herzAnzeige.setAttribute('role', 'img');
+    if (verloren) {
+      herzAnzeige.classList.remove('wackeln');
+      void herzAnzeige.offsetWidth;
+      herzAnzeige.classList.add('wackeln');
+    }
+    var aus = HERZEN && S.herzen <= 0;
+    Array.prototype.forEach.call(document.querySelectorAll('.antwort'), function (b) { if (aus) b.disabled = true; });
+    if (aus && !herzWeg) {
+      herzWeg = document.createElement('div');
+      herzWeg.className = 'herzen-weg';
+      herzWeg.setAttribute('role', 'alertdialog');
+      herzWeg.setAttribute('aria-modal', 'true');
+      herzWeg.setAttribute('aria-labelledby', 'herzen-weg-titel');
+      herzWeg.innerHTML = '<div class="herzen-weg-box"><p class="herzen-weg-symbol" aria-hidden="true">💔</p>' +
+        '<h2 id="herzen-weg-titel">' + esc(A.herzenWegTitel) + '</h2>' +
+        '<p>' + fmt(ersetze(A.herzenWegText, { x: HERZEN })) + '</p>' +
+        '<button type="button" class="knopf" id="herzen-neu">' + esc(A.herzenWegKnopf) + '</button></div>';
+      document.body.appendChild(herzWeg);
+      document.getElementById('herzen-neu').addEventListener('click', zuruecksetzen);
+      document.getElementById('herzen-neu').focus();
+    }
+    if (!aus && herzWeg) { herzWeg.parentNode.removeChild(herzWeg); herzWeg = null; }
+  }
+
+  // ---------- Antworten ----------
+  function merkeFehler(k, schritt, kuerzel) {
+    var schl = k.nummer + '|' + schritt;
+    if (!S.fehler[schl]) S.fehler[schl] = (schritt === 2 ? 'B' : '') + kuerzel;
+  }
+  function antworte(i, kuerzel, schritt) {
+    if (HERZEN && S.herzen <= 0) return;
+    var k = U.karten[i], z = S.karten[i], fehler = false;
+    if (schritt === 2) {
+      if (!Z || !z.s1 || z.s2 || z.falsch2.indexOf(kuerzel) >= 0) return;
+      if (bedarfListe(k).indexOf(kuerzel) >= 0) { z.s2 = true; z.gewaehlt2 = kuerzel; }
+      else { z.falsch2.push(kuerzel); merkeFehler(k, 2, kuerzel); fehler = true; }
+    } else {
+      if (z.s1 || z.falsch.indexOf(kuerzel) >= 0) return;
+      if (richtigeListe(k).indexOf(kuerzel) >= 0) { z.s1 = true; z.gewaehlt = kuerzel; }
+      else { z.falsch.push(kuerzel); merkeFehler(k, 1, kuerzel); fehler = true; }
+    }
+    if (fehler && HERZEN) S.herzen = Math.max(0, S.herzen - 1);
+    speichere(SPEICHER, S);
+    zeichneKarte(i);
+    zeigeHerzen(fehler);
+    aktualisiere(true);
+    sende();
+    if (schritt === 1 && z.s1 && Z && !(HERZEN && S.herzen <= 0)) {
+      var erster = kartenEl[i].querySelector('.schritt2 .antwort');
+      if (erster) try { erster.focus({ preventScroll: true }); } catch (e) { /* egal */ }
+    }
+  }
+
+  function zeichneKnoepfe(el, schritt, falsch, geloest, gewaehlt) {
+    Array.prototype.forEach.call(el.querySelectorAll('.antwort[data-schritt="' + schritt + '"]'), function (btn) {
       var ku = btn.getAttribute('data-kuerzel');
       var sym = btn.querySelector('.symbol');
       btn.classList.remove('ist-richtig', 'ist-falsch');
       btn.disabled = false;
       sym.textContent = '';
-      if (z.falsch.indexOf(ku) >= 0) { btn.classList.add('ist-falsch'); btn.disabled = true; sym.textContent = '✗'; }
-      if (z.geloest) {
+      if (falsch.indexOf(ku) >= 0) { btn.classList.add('ist-falsch'); btn.disabled = true; sym.textContent = '✗'; }
+      if (geloest) {
         btn.disabled = true;
-        if (ku === z.gewaehlt) { btn.classList.add('ist-richtig'); sym.textContent = '✓'; }
+        if (ku === gewaehlt) { btn.classList.add('ist-richtig'); sym.textContent = '✓'; }
       }
     });
-    el.classList.toggle('karte-richtig', z.geloest);
-    el.classList.toggle('karte-tipp', !z.geloest && z.falsch.length > 0);
-    if (z.geloest) {
+  }
+  function zeichneKarte(i) {
+    var k = U.karten[i], z = S.karten[i], el = kartenEl[i];
+    var rm = el.querySelector('.rueckmeldung');
+    var fertig = istGeloest(z);
+    zeichneKnoepfe(el, 1, z.falsch, z.s1, z.gewaehlt);
+    var s2 = el.querySelector('.schritt2');
+    if (s2) {
+      s2.hidden = !z.s1;
+      zeichneKnoepfe(el, 2, z.falsch2, z.s2, z.gewaehlt2);
+    }
+    var tippAktiv = !fertig && ((!z.s1 && z.falsch.length > 0) || (z.s1 && z.falsch2.length > 0));
+    el.classList.toggle('karte-richtig', fertig);
+    el.classList.toggle('karte-tipp', tippAktiv);
+    if (fertig) {
       rm.className = 'rueckmeldung richtig';
       rm.innerHTML = '<p class="rm-kopf"><span aria-hidden="true">✓</span> ' + esc(A.richtigText) + '</p><p>' + fmt(erklaerungFuer(k, z.gewaehlt)) + '</p>';
+    } else if (z.s1 && z.falsch2.length) {
+      rm.className = 'rueckmeldung falsch';
+      rm.innerHTML = '<p class="rm-kopf"><span aria-hidden="true">✗</span> ' + esc(A.falschText) + '</p><p><strong>' + esc(A.tippVorwort) + '</strong> ' + fmt(k.tipp2 || Z.tipp) + '</p>';
+    } else if (z.s1) {
+      rm.className = 'rueckmeldung zwischen';
+      rm.innerHTML = '<p class="rm-kopf"><span aria-hidden="true">✓</span> ' + esc(A.richtigText) + ' ' + esc(A.schritt2Hinweis || '') + '</p>';
     } else if (z.falsch.length) {
       rm.className = 'rueckmeldung falsch';
       rm.innerHTML = '<p class="rm-kopf"><span aria-hidden="true">✗</span> ' + esc(A.falschText) + '</p><p><strong>' + esc(A.tippVorwort) + '</strong> ' + fmt(k.tipp) + '</p>';
@@ -189,8 +293,10 @@
     }
   }
 
-  function anzahlGeloest() { return zustand.filter(function (z) { return z.geloest; }).length; }
-  function anzahlErsterVersuch() { return zustand.filter(function (z) { return z.geloest && z.falsch.length === 0; }).length; }
+  function anzahlGeloest() { return S.karten.filter(istGeloest).length; }
+  function anzahlErsterVersuch() {
+    return S.karten.filter(function (z) { return istGeloest(z) && !z.falsch.length && !z.falsch2.length; }).length;
+  }
 
   function aktualisiere(frisch) {
     var n = U.karten.length, g = anzahlGeloest();
@@ -231,15 +337,17 @@
   }
 
   function zuruecksetzen() {
-    zustand = leererZustand();
-    speichere(SPEICHER, zustand);
+    S = leererZustand(S.fehler);
+    speichere(SPEICHER, S);
     var l = lokal();
     if (l) {
       var geloest = lade(GELOEST, l) || {};
       delete geloest[id];
       speichere(GELOEST, geloest, l);
     }
-    kartenEl.forEach(function (el, i) { zeichneKarte(i, false); });
+    ordne();
+    kartenEl.forEach(function (el, i) { zeichneKarte(i); });
+    zeigeHerzen(false);
     aktualisiere(false);
     sende();
     window.scrollTo(0, 0);
@@ -247,7 +355,9 @@
 
   document.getElementById('noch-einmal').addEventListener('click', zuruecksetzen);
 
-  kartenEl.forEach(function (el, i) { zeichneKarte(i, false); });
+  ordne();
+  kartenEl.forEach(function (el, i) { zeichneKarte(i); });
+  zeigeHerzen(false);
   aktualisiere(false);
 
   // ---------- Namenseingabe ----------

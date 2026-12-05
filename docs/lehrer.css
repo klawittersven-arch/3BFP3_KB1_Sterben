@@ -79,3 +79,8 @@ code { background: var(--hellblau); padding: 1px 5px; border-radius: 4px; }
   background: var(--gruen-hell); border-left: 8px solid var(--gruen); margin: 0 0 22px; }
 .l-b-leiste { display: flex; flex-wrap: wrap; gap: 12px; }
 .l-b-leiste .l-knopf { font-size: 22px; min-height: 56px; padding: 10px 22px; }
+
+/* zweiter Schritt in der Besprechen-Ansicht */
+.l-b-schritt { margin: 0 0 10px; font-size: clamp(18px, 1.6vw, 22px); font-weight: 700; color: var(--petrol); }
+.l-b-knoepfe-2 { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
+.l-b-knoepfe-2 .l-b-antwort { padding: 10px 14px; }
