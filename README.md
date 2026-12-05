@@ -1,0 +1,89 @@
+# KB I – Sterben und Tod · digitale Übungen (3BFP3, Themenblock II)
+
+Kleine Web-App zu den Arbeitsblättern im Fach KB I, Themenblock II „Sterben, Tod, Trauer“ (generalistische
+Pflegeausbildung, 3. Ausbildungsjahr). Die Schülerinnen und Schüler scannen den QR-Code auf dem Arbeitsblatt,
+bearbeiten am Smartphone eine kurze Übung und erhalten sofort Rückmeldung. Auf einer **Lehrerseite für den Beamer**
+sehen Sie live, wie weit die Klasse ist.
+
+Die SuS gelangen **nur über die QR-Codes** zu den Übungen. Die Startseite
+(https://klawittersven-arch.github.io/3BFP3_KB1_Sterben/) sagt nur: „Bitte scannen Sie den QR-Code auf Ihrem Arbeitsblatt.“
+
+| Arbeitsblatt | Übung | Adresse (QR-Code in `qr/`) |
+|---|---|---|
+| AB „Sterbende Menschen begleiten – Was brauchen Menschen am Lebensende?“ | Für die Schnellen: Passt das zur Begleitung? (✓ Passt / ✗ Passt nicht) – nach Aufgabe 2 | `…/tb2ab1x.html` |
+
+**Lehrerseite (Beamer):** `https://klawittersven-arch.github.io/3BFP3_KB1_Sterben/lehrer-tb2-ab1.html#k=IHR-SCHLÜSSEL`
+(gleicher Schlüssel wie bei der Parkinson-App; ist er in diesem Browser schon gespeichert, reicht die Adresse ohne `#k=…`).
+
+Die Bedürfnisse am Lebensende heißen auf dem Arbeitsblatt und in der Übung **S, T, A, P, E, L** (Merkwort STAPEL:
+**S**chmerzen, **T**od, **A**bschließen, **P**ersönlichkeit, **E**ntscheidungen, **L**eisten).
+
+## Zusammenhang mit der Parkinson-App
+
+Diese App ist eine Kopie der Parkinson-App (Repository `3BFP3_KB1_Parkinson`, Themenblock I) – nur mit den Übungen
+dieses Themenblocks.
+
+- **Fortschrittsanzeige:** Sie nutzt **denselben Cloudflare Worker** (`parkinson-fortschritt`, Code im Parkinson-Repository,
+  Ordner `server/`). Der Worker nimmt Daten jeder Übung an; jede Lehrerseite hat ihren eigenen Raum (`tb2-ab1`).
+  In Cloudflare ist für diese App nichts einzurichten.
+- **Gleiche Domain:** Beide Apps liegen auf `klawittersven-arch.github.io`. Name, Geräte-Kennung und Lehrer-Schlüssel
+  werden deshalb bewusst gemeinsam gespeichert (wer seinen Namen schon eingegeben hat, wird nicht noch einmal gefragt).
+  Übungsstände und Offline-Speicher haben eigene Namen (`kb1-sterben-…`), damit sich die Apps nicht stören.
+
+## So funktioniert eine Übung
+
+- Beim ersten Öffnen geben die SuS **Vorname + Anfangsbuchstaben des Nachnamens** ein („Lena K.“).
+- Karten mit Aussagen, darunter die Antwortknöpfe. **Richtig:** grün mit ✓ und Erklärung.
+  **Falsch:** orange mit ✗ und Tipp – die Lösung wird nie verraten, ein neuer Versuch ist möglich.
+- Erst wenn alle Karten gelöst sind, erscheinen „Übung abgeschlossen!“ und „Das Wichtigste in Kürze“. Wer einfach
+  durchklickt (zu wenige Karten beim ersten Versuch richtig, Wert `mindestens`), bekommt „Hey, nicht einfach durchklicken!“.
+
+## Lehrerseite für den Beamer
+
+- Je Übung eine Spalte: „17 von 22 fertig“, Balken und **alle Namen mit ihrem Stand**; ⚠ = fertig, aber beim ersten
+  Versuch zu oft falsch.
+- **„Oft falsch beim ersten Versuch“** → Karte antippen → **Besprechen** groß auf dem Beamer, **Auflösen** zeigt die Lösung.
+- Namen entfernen (× beim Namen), **Liste leeren** für eine neue Stunde; sonst automatisches Löschen nach 12 Stunden.
+
+## Datenschutz
+
+Übertragen werden nur der eingegebene Name („Lena K.“), eine zufällige Geräte-Kennung, die Übung, die Zahl der
+gelösten Karten und die Nummern der Karten, die beim ersten Versuch falsch waren. Keine Anmeldung, keine Cookies,
+keine fremden Schriften oder Skripte. Gelöscht wird nach 12 Stunden ohne Aktivität oder mit „Liste leeren“.
+
+## Texte ändern
+
+Alle Texte stehen in **`docs/inhalte.js`** – mit Anleitung oben in der Datei. Auf GitHub: Datei öffnen → Stift →
+ändern → „Commit changes“. Nach 1–2 Minuten ist die Änderung online.
+
+## Neue Übung für ein weiteres Arbeitsblatt
+
+1. In `docs/inhalte.js` einen neuen Block anlegen (Kürzel nur Kleinbuchstaben/Ziffern, höchstens 12 Zeichen, z. B. `tb2ab2x`;
+   `raum` z. B. `tb2-ab2`).
+2. In `werkzeuge/seiten_erzeugen.py` und `werkzeuge/qr_erzeugen.py` das Kürzel bei `IDS` ergänzen (bei neuem Raum auch `RAEUME`),
+   dann beide Skripte ausführen.
+3. In `docs/sw.js` die Seite bei `DATEIEN` ergänzen und `VERSION` erhöhen; in `tests/uebungen.test.js` bei `IDS` ergänzen.
+
+## Tests
+
+`node tests/uebungen.test.js` prüft mit Playwright die Übungen in Handygröße (360 px), die Namenseingabe, das Senden
+des Fortschritts und die Lehrerseite (mit nachgebildetem Server).
+
+Die Arbeitsblätter und Musterlösungen liegen bewusst **nicht** in diesem Repository, denn es ist öffentlich.
+
+## Dateien
+
+```
+docs/                    ← alles, was GitHub Pages veröffentlicht
+  inhalte.js             ← ALLE Texte der Übungen
+  einstellungen.js       ← Adresse des Workers, Aktualisierungstakt, Sperrwörter für Namen
+  app.js, style.css      ← Übungen (Handy)
+  lehrer.js, lehrer.css  ← Lehrerseite (Beamer)
+  index.html             ← Startseite (nur Hinweis auf den QR-Code)
+  tb2ab1x.html           ← Übung (erzeugt mit werkzeuge/seiten_erzeugen.py)
+  lehrer-tb2-ab1.html    ← Lehrerseite (ebenfalls erzeugt)
+  sw.js                  ← Offline-Speicher (nach größeren Änderungen VERSION erhöhen)
+qr/                      ← QR-Codes
+werkzeuge/               ← QR-Codes und Seiten erzeugen
+tests/                   ← automatische Tests
+```
