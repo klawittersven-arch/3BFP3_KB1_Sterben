@@ -94,6 +94,12 @@ function fortschrittsServer() {
     if (o.fehler2) await el.locator(`button[data-schritt="2"][data-kuerzel="${o.fehler2}"]`).click();
     await el.locator(`button[data-schritt="2"][data-kuerzel="${[].concat(k.bedarf)[0]}"]`).click();
   }
+  async function freischalten(page) {
+    for (const [i, a] of U0.freischalten.aufgaben.entries()) {
+      await page.locator(`.frei-knopf[data-zeile="${i}"][data-kuerzel="${[].concat(a.richtig)[0]}"]`).click();
+    }
+    await page.click('#frei-pruefen');
+  }
   async function reihenfolge(page) { return page.$$eval('.karte', els => els.map(e => Number(e.getAttribute('data-nr')))); }
 
   /* ---------------- Teil A: Übung ohne Fortschrittsanzeige ---------------- */
@@ -112,6 +118,26 @@ function fortschrittsServer() {
     await page.evaluate(() => sessionStorage.clear());
     await page.reload();
     pruefe(await page.locator('#name-bereich').isHidden(), 'A: ohne Server keine Namenseingabe');
+    // ---- Freischalten: erst die Buchstaben aus Aufgabe 1 ----
+    pruefe(await page.locator('.freischalten').isVisible() && await page.locator('#karten').isHidden() && await page.locator('.fortschritt').isHidden(), 'F: zuerst Abfrage von Aufgabe 1, Karten und Fortschritt verborgen');
+    pruefe(await page.locator('#frei-pruefen').isDisabled(), 'F: Prüfen erst, wenn alle fünf gewählt sind');
+    for (const [i, a] of U0.freischalten.aufgaben.entries()) {
+      const b = i === 0 ? U0.freischalten.knoepfe.find(x => ![].concat(a.richtig).includes(x)) : [].concat(a.richtig)[0];
+      await page.locator(`.frei-knopf[data-zeile="${i}"][data-kuerzel="${b}"]`).click();
+    }
+    await page.click('#frei-pruefen');
+    const meld = await page.locator('#frei-meldung').innerText();
+    pruefe(meld.includes('Mindestens ein Buchstabe') && /Sekunden/.test(meld) && !meld.includes('Nr. 1'), 'F: Fehler → Sperre mit Countdown, ohne zu verraten, welcher falsch ist');
+    pruefe(await page.locator('.frei-knopf:enabled').count() === 0 && await page.locator('#frei-pruefen').isDisabled(), 'F: während der Sperre nichts anklickbar');
+    await page.reload();
+    pruefe(await page.locator('.frei-knopf:enabled').count() === 0 && (await page.locator('#frei-meldung').innerText()).includes('Sekunden'), 'F: Neuladen hebt die Sperre nicht auf');
+    await page.evaluate(() => localStorage.setItem('kb1-sterben-sperre-tb2ab1x', String(Date.now() - 1000)));
+    await page.reload();
+    pruefe(await page.locator('.frei-knopf:enabled').count() === 30 && (await page.locator('#frei-meldung').innerText()).includes('noch einmal'), 'F: nach Ablauf der Sperre neuer Versuch möglich');
+    await freischalten(page);
+    pruefe(await page.locator('.freischalten').count() === 0 && await page.locator('#karten').isVisible() && await page.locator('.fortschritt').isVisible(), 'F: alles richtig → Teil 1 freigeschaltet');
+    await page.reload();
+    pruefe(await page.locator('.freischalten').count() === 0 && await page.locator('#karten').isVisible(), 'F: Freischaltung bleibt nach Neuladen');
     pruefe(await page.locator('.karte').count() === U0.karten.length, 'A: Anzahl Karten');
     pruefe(await page.locator('.schritt2:visible').count() === 0, 'A: Schritt 2 anfangs verborgen');
     pruefe(await page.locator('.herz.voll').count() === 3, 'A: Teil 1 mit drei Herzen');
@@ -269,6 +295,7 @@ function fortschrittsServer() {
     await page.click('#name-form button[type=submit]');
     pruefe(await page.locator('#uebung-teil').isVisible(), 'B: Karten nach gültigem Namen sichtbar');
     pruefe((await page.locator('#name-zeile').innerText()).includes('Lena K.'), 'B: Name wird zu „Lena K.“');
+    await freischalten(page);
     await page.waitForTimeout(200);
     pruefe(fs1.posts.length >= 1 && fs1.posts[fs1.posts.length - 1].name === 'Lena K.' && fs1.posts[fs1.posts.length - 1].geloest === 0, 'B: Anmeldung wird gesendet (0 gelöst)');
     for (const nr of [1, 2, 3, 4, 5, 6]) await loese(page, nr, nr === 2 ? { fehler1: 'P' } : {});
@@ -313,6 +340,7 @@ function fortschrittsServer() {
       await p.goto(basis + ID + '.html');
       await p.fill('#name-feld', n);
       await p.click('#name-form button[type=submit]');
+      await freischalten(p);
       for (let nr = 1; nr <= anzahl; nr++) await loese(p, nr, fehlerJe[nr] || {});
       await p.waitForTimeout(150);
       schueler.push(n);

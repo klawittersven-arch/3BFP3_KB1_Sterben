@@ -35,6 +35,8 @@
      mischen     – (optional) true: Karten bei jedem Start in zufälliger Reihenfolge
      weiter      – (optional) Knopf nach dem Lösen zur nächsten Übung: ziel (Kürzel) und text
      voraussetzung – (optional) Kürzel einer Übung, die vorher gelöst sein muss
+     freischalten – (optional) vor der Übung die Lösungen einer Aufgabe vom Arbeitsblatt abfragen;
+                   bei einem Fehler Sperre von sperreSekunden (verrät nicht, welcher Buchstabe falsch ist)
      herzenWegText – (optional) eigener Text, wenn alle Herzen weg sind
      danach      – Hinweis nach dem Lösen: welche Aufgabe auf dem Arbeitsblatt jetzt dran ist
                    (Titel genau wie auf dem Arbeitsblatt).
@@ -122,6 +124,24 @@ var INHALTE = {
     herzen: 3,
     mischen: true,
     weiter: { ziel: 'tb2ab1y', text: 'Weiter zu Teil 2 →' },
+    freischalten: {
+      titel: 'Bevor es losgeht: Ihre Lösungen aus Aufgabe 1',
+      text: 'Geben Sie Ihre Buchstaben aus **Aufgabe 1** vom Arbeitsblatt ein. Erst wenn alle stimmen, startet Teil 1. Lösen Sie also zuerst Aufgabe 1 und 2 auf dem Papier.',
+      zeile: 'Aufgabe 1 – Nr. {x}',
+      knoepfe: ['S', 'T', 'A', 'P', 'E', 'L'],
+      aufgaben: [
+        { nr: 1, richtig: 'S' },
+        { nr: 2, richtig: 'A' },
+        { nr: 3, richtig: 'E' },
+        { nr: 4, richtig: 'T' },
+        { nr: 5, richtig: ['A', 'T'] }
+      ],
+      knopf: 'Prüfen',
+      sperreSekunden: 20,
+      fehlerText: '**Mindestens ein Buchstabe stimmt nicht.** Lösen Sie Aufgabe 1 zuerst sorgfältig auf dem Papier – lesen Sie jede Situation und die STAPEL-Tabelle genau.',
+      warteText: 'Neuer Versuch in {x} Sekunden …',
+      nochmalText: 'Sie können es jetzt noch einmal versuchen. Prüfen Sie Ihre Buchstaben auf dem Arbeitsblatt.'
+    },
     hilfe: {
       titel: 'Hilfe: die sechs Bedürfnisse am Lebensende (STAPEL)',
       punkte: [

@@ -36,6 +36,9 @@ dieses Themenblocks.
 - Beim ersten Öffnen geben die SuS **Vorname + Anfangsbuchstaben des Nachnamens** ein („Lena K.“).
 - Karten mit Aussagen, darunter die Antwortknöpfe. **Richtig:** grün mit ✓ und Erklärung.
   **Falsch:** orange mit ✗ und Tipp – die Lösung wird nie verraten, ein neuer Versuch ist möglich.
+- **Freischalten** (Wert `freischalten`): Vor Teil 1 geben die SuS ihre fünf Buchstaben aus Aufgabe 1 vom Arbeitsblatt ein.
+  Erst wenn alle stimmen, startet Teil 1. Bei einem Fehler: 20 Sekunden Sperre, ohne Hinweis, welcher Buchstabe falsch ist
+  (Sperre und Freischaltung bleiben auch nach dem Neuladen bestehen).
 - **Zwei Schritte je Karte** (Wert `zweiterSchritt` in `docs/inhalte.js`): erst „Passt / Passt nicht“, dann das Bedürfnis aus
   STAPEL. Die Erklärung erscheint erst nach Schritt 2.
 - **Herzen gegen Durchklicken** (Wert `herzen`, Teil 1: 3, Teil 2: 2): Jeder Fehler kostet ein Herz. Sind alle Herzen weg, beginnt die

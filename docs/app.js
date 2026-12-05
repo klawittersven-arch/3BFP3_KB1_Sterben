@@ -376,6 +376,90 @@
   zeigeHerzen(false);
   aktualisiere(false);
 
+  // ---------- Freischalten: Lösungen aus Aufgabe 1 vom Arbeitsblatt abfragen ----------
+  // Erst wenn alle Buchstaben stimmen, startet die Übung. Bei einem Fehler: Sperre (Sekunden),
+  // ohne zu verraten, welcher Buchstabe falsch ist. Sperre und Freischaltung überstehen ein Neuladen.
+  var FREI = U.freischalten || null;
+  var FREI_SCHL = 'kb1-sterben-frei-' + id, SPERRE_SCHL = 'kb1-sterben-sperre-' + id;
+  function lsLies(k) { var l = lokal(); try { return l ? l.getItem(k) : null; } catch (e) { return null; } }
+  function lsSchreib(k, v) { var l = lokal(); try { if (l) { if (v === null) l.removeItem(k); else l.setItem(k, v); } } catch (e) { /* egal */ } }
+  var verdeckt = ['#anweisung', '#hilfe-platz', '#karten', '#noch-einmal', '.fortschritt'];
+  function zeigeUebung(an) {
+    verdeckt.forEach(function (sel) { var e = document.querySelector(sel); if (e) e.hidden = !an; });
+    if (an) aktualisiere(false); else document.getElementById('merksatz-bereich').hidden = true;
+  }
+  if (FREI && !gesperrt && lsLies(FREI_SCHL) !== '1') {
+    zeigeUebung(false);
+    var wahl = {};
+    var frei = document.createElement('section');
+    frei.className = 'freischalten';
+    frei.innerHTML = '<h2>' + esc(FREI.titel) + '</h2><p>' + fmt(FREI.text) + '</p>' +
+      FREI.aufgaben.map(function (a, ai) {
+        return '<div class="frei-zeile"><p class="frei-nr" id="frei-nr-' + ai + '">' + esc(FREI.zeile.replace('{x}', a.nr)) + '</p>' +
+          '<div class="knoepfe knoepfe-6" role="group" aria-labelledby="frei-nr-' + ai + '">' +
+          FREI.knoepfe.map(function (b) {
+            return '<button type="button" class="antwort frei-knopf" aria-pressed="false" data-zeile="' + ai + '" data-kuerzel="' + esc(b) + '">' + esc(b) + '</button>';
+          }).join('') + '</div></div>';
+      }).join('') +
+      '<button type="button" class="knopf frei-pruefen" id="frei-pruefen" disabled>' + esc(FREI.knopf) + '</button>' +
+      '<p class="frei-meldung" id="frei-meldung" role="alert" hidden></p>';
+    uebungTeil.insertBefore(frei, document.getElementById('anweisung'));
+    var pruefKnopf = document.getElementById('frei-pruefen');
+    var meldung = document.getElementById('frei-meldung');
+    var uhr = null;
+    var alleKnoepfe = function () { return frei.querySelectorAll('.frei-knopf'); };
+    var setzeGesperrt = function (an) {
+      Array.prototype.forEach.call(alleKnoepfe(), function (b) { b.disabled = an; });
+      pruefKnopf.disabled = an || Object.keys(wahl).length < FREI.aufgaben.length;
+    };
+    var pruefeSperre = function () {
+      var bis = Number(lsLies(SPERRE_SCHL)) || 0, rest = Math.ceil((bis - Date.now()) / 1000);
+      if (rest > 0) {
+        setzeGesperrt(true);
+        meldung.hidden = false;
+        meldung.className = 'frei-meldung falsch';
+        meldung.innerHTML = fmt(FREI.fehlerText) + '<br><strong class="frei-uhr">' + esc(FREI.warteText.replace('{x}', rest)) + '</strong>';
+        if (!uhr) uhr = setInterval(pruefeSperre, 1000);
+      } else {
+        if (uhr) { clearInterval(uhr); uhr = null; }
+        if (bis) {
+          lsSchreib(SPERRE_SCHL, null);
+          meldung.hidden = false;
+          meldung.className = 'frei-meldung';
+          meldung.innerHTML = fmt(FREI.nochmalText);
+        }
+        setzeGesperrt(false);
+      }
+    };
+    Array.prototype.forEach.call(alleKnoepfe(), function (b) {
+      b.addEventListener('click', function () {
+        var z = b.getAttribute('data-zeile');
+        wahl[z] = b.getAttribute('data-kuerzel');
+        Array.prototype.forEach.call(frei.querySelectorAll('.frei-knopf[data-zeile="' + z + '"]'), function (x) {
+          var an = x === b;
+          x.classList.toggle('ist-gewaehlt', an);
+          x.setAttribute('aria-pressed', an ? 'true' : 'false');
+        });
+        pruefKnopf.disabled = Object.keys(wahl).length < FREI.aufgaben.length;
+      });
+    });
+    pruefKnopf.addEventListener('click', function () {
+      var ok = FREI.aufgaben.every(function (a, ai) { return [].concat(a.richtig).indexOf(wahl[ai]) >= 0; });
+      if (ok) {
+        lsSchreib(FREI_SCHL, '1');
+        lsSchreib(SPERRE_SCHL, null);
+        if (uhr) { clearInterval(uhr); uhr = null; }
+        frei.parentNode.removeChild(frei);
+        zeigeUebung(true);
+        window.scrollTo(0, 0);
+      } else {
+        lsSchreib(SPERRE_SCHL, String(Date.now() + 1000 * (FREI.sperreSekunden || 20)));
+        pruefeSperre();
+      }
+    });
+    pruefeSperre();
+  }
+
   // ---------- Namenseingabe ----------
   function zeigeName() {
     nameZeile.hidden = false;

@@ -13,6 +13,7 @@
 }
 
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 body {
   margin: 0;
@@ -195,3 +196,18 @@ a { color: var(--petrol); }
 .knoepfe-6 .antwort { font-size: 22px; padding: 8px 2px; }
 .weiter-knopf { width: 100%; margin-top: 12px; font-size: 19px; }
 .anweisung.gesperrt { padding: 16px; border-radius: 12px; background: var(--bernstein-hell); border: 3px solid var(--bernstein-rand); font-weight: 600; }
+
+/* ---------- Freischalten: Lösungen aus Aufgabe 1 ---------- */
+.freischalten { background: var(--hellblau); border: 2px solid var(--petrol); border-radius: 12px; padding: 16px; margin: 4px 0 18px; }
+.freischalten h2 { margin: 0 0 8px; font-size: 21px; color: var(--dunkelpetrol); }
+.freischalten > p { margin: 0 0 12px; }
+.frei-zeile { margin: 0 0 12px; }
+.frei-nr { margin: 0 0 6px; font-weight: 700; color: var(--dunkelpetrol); }
+.frei-knopf { min-height: 48px; font-size: 21px; }
+.frei-knopf.ist-gewaehlt { background: var(--petrol); color: #fff; }
+.frei-knopf:disabled { opacity: .55; cursor: not-allowed; }
+.frei-pruefen { width: 100%; margin-top: 4px; }
+.frei-pruefen:disabled { opacity: .5; cursor: not-allowed; }
+.frei-meldung { margin: 12px 0 0; padding: 10px 12px; border-radius: 8px; background: #fff; border-left: 6px solid var(--petrol); }
+.frei-meldung.falsch { background: var(--bernstein-hell); border-left-color: var(--bernstein-rand); color: var(--bernstein); }
+.frei-uhr { display: inline-block; margin-top: 6px; font-size: 19px; }
