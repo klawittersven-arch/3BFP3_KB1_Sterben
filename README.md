@@ -52,6 +52,7 @@ dieses Themenblocks.
   STAPEL. Die Erklärung erscheint erst nach Schritt 2.
 - **Herzen gegen Durchklicken** (Wert `herzen`, Teil 1: 2, Teil 2: 1): Jeder Fehler kostet ein Herz. Sind alle Herzen weg, beginnt die
   Übung von vorne – in neuer, zufälliger Reihenfolge (Wert `mischen`); in Teil 2 nur Teil 2, Teil 1 bleibt gelöst. Neuladen füllt die Herzen nicht auf.
+  „Von vorne beginnen“ geht erst nach **15 Sekunden Pause** (`herzenPauseSekunden` in `einstellungen.js`); Neuladen oder ein neuer Tab kürzen sie nicht ab.
 - **Wortgitter** (Teil 3, Wert `typ: 'wortgitter'`, Programm `docs/wortgitter.js`): Wörter und Größe stehen in `docs/inhalte.js`
   (`woerter`, `groesse`; Großbuchstaben, Ä Ö Ü erlaubt). Jedes Handy baut beim Start ein **eigenes, zufälliges Gitter**
   (Abschreiben beim Nachbarn hilft nicht): je die Hälfte der Wörter → und ↓, nichts rückwärts oder schräg, jedes Wort genau

@@ -3,7 +3,7 @@
  * sonst die gespeicherte Fassung – Textänderungen kommen so sofort an.
  * Nach größeren Änderungen VERSION erhöhen ('v2', 'v3' …). */
 'use strict';
-var VERSION = 'v8';
+var VERSION = 'v9';
 // eigener Name: Die Parkinson-App liegt auf derselben Domain und hat eigene Speicher.
 var CACHE = 'kb1-sterben-' + VERSION;
 var ZEITLIMIT_MS = 4000;

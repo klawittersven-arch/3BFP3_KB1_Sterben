@@ -255,3 +255,7 @@ a { color: var(--petrol); }
 .konflikt-knoepfe .knopf-zweit { margin-top: 0; }
 .name-hinweis { margin: 0 0 8px; padding: 10px 12px; border-radius: 8px; background: var(--bernstein-hell); border-left: 6px solid var(--bernstein-rand); }
 .knopf:disabled { opacity: .6; cursor: wait; }
+
+/* Pause nach „Keine Herzen mehr“ (Countdown bis „Von vorne beginnen“) */
+.herzen-pause { padding: 8px 10px; border-radius: 8px; background: #fff; border: 2px solid var(--bernstein); font-weight: 700; }
+.herzen-pause.herzen-pause-vorbei { border-color: #2e7d4f; color: #1d6b3a; }

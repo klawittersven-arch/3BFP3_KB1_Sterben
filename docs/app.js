@@ -153,6 +153,14 @@
   }
 
   // ---------- Herzen ----------
+  // Pause nach dem letzten Herz (einstellungen.js „herzenPauseSekunden“, Standard 15 s) – im localStorage,
+  // damit Neuladen oder ein neuer Tab sie nicht abkürzen
+  var PAUSE_MS = 1000 * (typeof E.herzenPauseSekunden === 'number' ? Math.max(0, E.herzenPauseSekunden) : 15);
+  var PAUSE = SPEICHER + '-pause', pauseUhr = null;
+  function pauseRest() {
+    var bis = Number(lade(PAUSE, lokal())) || 0, rest = bis - Date.now();
+    return rest > 0 ? Math.min(rest, PAUSE_MS) : 0;
+  }
   var herzAnzeige = null, herzWeg = null;
   if (HERZEN && !gesperrt) {
     herzAnzeige = document.createElement('span');
@@ -183,12 +191,32 @@
       herzWeg.innerHTML = '<div class="herzen-weg-box"><p class="herzen-weg-symbol" aria-hidden="true">💔</p>' +
         '<h2 id="herzen-weg-titel">' + esc(A.herzenWegTitel) + '</h2>' +
         '<p>' + fmt(ersetze(U.herzenWegText || A.herzenWegText, { x: HERZEN })) + '</p>' +
+        (pauseRest() ? '<p class="herzen-pause" id="herzen-pause" role="status"></p>' : '') +
         '<button type="button" class="knopf" id="herzen-neu">' + esc(A.herzenWegKnopf) + '</button></div>';
       document.body.appendChild(herzWeg);
-      document.getElementById('herzen-neu').addEventListener('click', zuruecksetzen);
-      document.getElementById('herzen-neu').focus();
+      var neu = document.getElementById('herzen-neu'), pauseEl = document.getElementById('herzen-pause');
+      neu.addEventListener('click', function () { if (!pauseRest()) zuruecksetzen(); });
+      var tick = function () {
+        var s = Math.ceil(pauseRest() / 1000);
+        if (s > 0) {
+          neu.disabled = true;
+          neu.textContent = A.herzenWegKnopf + ' (' + s + ' s)';
+          if (pauseEl) pauseEl.textContent = ersetze(A.herzenPauseText || 'In {s} Sekunden können Sie neu beginnen.', { s: s });
+        } else {
+          if (pauseUhr) { clearInterval(pauseUhr); pauseUhr = null; }
+          neu.disabled = false;
+          neu.textContent = A.herzenWegKnopf;
+          if (pauseEl) { pauseEl.textContent = A.herzenPauseVorbei || 'Jetzt können Sie neu beginnen.'; pauseEl.className = 'herzen-pause herzen-pause-vorbei'; }
+          neu.focus();
+        }
+      };
+      tick();
+      if (pauseRest()) pauseUhr = setInterval(tick, 500); else neu.focus();
     }
-    if (!aus && herzWeg) { herzWeg.parentNode.removeChild(herzWeg); herzWeg = null; }
+    if (!aus && herzWeg) {
+      if (pauseUhr) { clearInterval(pauseUhr); pauseUhr = null; }
+      herzWeg.parentNode.removeChild(herzWeg); herzWeg = null;
+    }
   }
 
   // ---------- Antworten ----------
@@ -208,7 +236,10 @@
       if (richtigeListe(k).indexOf(kuerzel) >= 0) { z.s1 = true; z.gewaehlt = kuerzel; }
       else { z.falsch.push(kuerzel); merkeFehler(k, 1, kuerzel); fehler = true; }
     }
-    if (fehler && HERZEN) S.herzen = Math.max(0, S.herzen - 1);
+    if (fehler && HERZEN) {
+      S.herzen = Math.max(0, S.herzen - 1);
+      if (S.herzen <= 0 && PAUSE_MS) speichere(PAUSE, Date.now() + PAUSE_MS, lokal());
+    }
     speichere(SPEICHER, S);
     zeichneKarte(i);
     zeigeHerzen(fehler);
@@ -330,6 +361,8 @@
 
   document.getElementById('noch-einmal').addEventListener('click', zuruecksetzen);
 
+  // Läuft noch eine Pause (z. B. Seite in einem neuen Tab geöffnet)? Dann zuerst „Keine Herzen mehr“ mit Countdown
+  if (herzAnzeige && pauseRest() && S.herzen > 0) S.herzen = 0;
   ordne();
   kartenEl.forEach(function (el, i) { zeichneKarte(i); });
   zeigeHerzen(false);

@@ -101,6 +101,8 @@ var INHALTE = {
     herzenWegTitel: 'Keine Herzen mehr!',
     herzenWegText: 'Sie haben {x} Fehler gemacht. Lesen Sie jede Situation genau, bevor Sie tippen. Die Übung beginnt von vorne – die Reihenfolge der Karten ändert sich.',
     herzenWegKnopf: 'Von vorne beginnen',
+    herzenPauseText: 'Pause: In {s} Sekunden können Sie neu beginnen.',
+    herzenPauseVorbei: 'Jetzt können Sie neu beginnen.',
     // erscheint, wenn der erste Schritt richtig ist und der zweite noch fehlt
     schritt2Hinweis: 'Jetzt noch Schritt 2.',
     // erscheint, wenn eine Übung eine Voraussetzung hat (z. B. Teil 2 erst nach Teil 1)
@@ -115,7 +117,7 @@ var INHALTE = {
     ab: 'Bedürfnisse am Lebensende',
     raum: 'tb2-ab1',
     titel: 'Teil 1: Passt das zur Begleitung?',
-    anweisung: 'Lesen Sie jede Situation. **1.** Passt das Verhalten der Pflegekraft zur Begleitung sterbender Menschen? **2.** Um welches Bedürfnis aus STAPEL geht es? Achtung: Sie haben nur **zwei Herzen** – bei jedem Fehler verlieren Sie eins.',
+    anweisung: 'Lesen Sie jede Situation. **1.** Passt das Verhalten der Pflegekraft zur Begleitung sterbender Menschen? **2.** Um welches Bedürfnis aus STAPEL geht es? Achtung: Sie haben nur **zwei Herzen** – bei jedem Fehler verlieren Sie eins. Sind beide weg, beginnt die Übung nach 15 Sekunden Pause von vorne.',
     knoepfe: [
       { kuerzel: 'P', text: 'Passt' },
       { kuerzel: 'N', text: 'Passt nicht' }
@@ -206,7 +208,7 @@ var INHALTE = {
     raum: 'tb2-ab1',
     titel: 'Teil 2: Können Sie STAPEL auswendig?',
     voraussetzung: 'tb2ab1x',
-    anweisung: '**Hinweis:** Lösen Sie die folgenden 6 Aufgaben, **ohne** auf dem AB nachzusehen. So prüfen Sie, ob Sie die Bedeutung von STAPEL schon auswendig können. Tippen Sie jeweils auf den passenden Buchstaben. Sie haben nur **ein Herz** – nach einem Fehler beginnt Teil 2 von vorne.',
+    anweisung: '**Hinweis:** Lösen Sie die folgenden 6 Aufgaben, **ohne** auf dem AB nachzusehen. So prüfen Sie, ob Sie die Bedeutung von STAPEL schon auswendig können. Tippen Sie jeweils auf den passenden Buchstaben. Sie haben nur **ein Herz** – nach einem Fehler beginnt Teil 2 nach 15 Sekunden Pause von vorne.',
     knoepfe: [
       { kuerzel: 'S', text: 'S' },
       { kuerzel: 'T', text: 'T' },

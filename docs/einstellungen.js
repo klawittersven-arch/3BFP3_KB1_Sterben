@@ -16,6 +16,10 @@ var EINSTELLUNGEN = {
   // So oft (in Sekunden) holt die Lehrerseite den neuen Stand.
   aktualisierenSekunden: 5,
 
+  // Übungen mit Herzen: Sind alle Herzen weg, kann man erst nach so vielen Sekunden neu beginnen
+  // (gegen Durchklicken; auch Neuladen oder ein neuer Tab kürzen die Pause nicht ab). 0 = sofort.
+  herzenPauseSekunden: 15,
+
   // Namen mit diesen Wortteilen werden abgelehnt (nur Kleinbuchstaben).
   sperrwoerter: [
     'arsch', 'fick', 'fotze', 'hure', 'nutte', 'wichs', 'schlampe', 'bitch',

@@ -166,6 +166,15 @@ const fortschrittsServer = require('./server-nachbau');
     pruefe(await page.locator('.antwort:enabled').count() === 0, 'A: ohne Herzen keine Antworten mehr möglich');
     await page.reload();
     pruefe(await page.locator('.herzen-weg').isVisible(), 'A: Neuladen füllt die Herzen nicht auf');
+    pruefe(await page.locator('#herzen-neu').isDisabled() && /\((1[45]) s\)/.test(await page.locator('#herzen-neu').innerText()) && /Sekunden/.test(await page.locator('#herzen-pause').innerText()),
+      'A: „Von vorne beginnen“ 15 s gesperrt (Countdown), auch nach Neuladen');
+    // neuer Tab (leerer sessionStorage): die Pause läuft trotzdem weiter
+    const tab2 = await ctx.newPage();
+    await tab2.goto(basis + ID + '.html');
+    pruefe(await tab2.locator('.herzen-weg').isVisible() && await tab2.locator('#herzen-neu').isDisabled(), 'A: neuer Tab kürzt die Pause nicht ab');
+    await tab2.close();
+    await page.waitForFunction(() => !document.querySelector('#herzen-neu').disabled, null, { timeout: 20000 });
+    pruefe(/neu beginnen/.test(await page.locator('#herzen-pause').innerText()), 'A: nach der Pause ist der Knopf frei');
     await page.click('#herzen-neu');
     pruefe(await page.locator('.herzen-weg').count() === 0 && await page.locator('.herz.voll').count() === 2, 'A: Neustart mit zwei Herzen');
     pruefe((await page.locator('#fortschritt-text').innerText()).startsWith('0 von') && await page.locator('.schritt2:visible').count() === 0, 'A: Neustart setzt alle Karten zurück');
@@ -302,7 +311,7 @@ const fortschrittsServer = require('./server-nachbau');
     const ctx2 = await browser.newContext({ viewport: { width: 360, height: 740 } });
     await ctx2.route('**/einstellungen.js', async route => {
       const antwort = await route.fetch();
-      await route.fulfill({ response: antwort, body: (await antwort.text()).replace(/serverAdresse: '[^']*'/, "serverAdresse: ''") });
+      await route.fulfill({ response: antwort, body: (await antwort.text()).replace(/serverAdresse: '[^']*'/, "serverAdresse: ''").replace(/herzenPauseSekunden: \d+/, 'herzenPauseSekunden: 0') });
     });
     const p2 = await ctx2.newPage();
     await p2.goto(basis + ID2 + '.html');
@@ -326,7 +335,7 @@ const fortschrittsServer = require('./server-nachbau');
     const ctx = await browser.newContext(optionen);
     await ctx.route('**/einstellungen.js', async route => {
       const antwort = await route.fetch();
-      const text = (await antwort.text()).replace(/serverAdresse: '[^']*'/, `serverAdresse: '${SERVER}/'`);
+      const text = (await antwort.text()).replace(/serverAdresse: '[^']*'/, `serverAdresse: '${SERVER}/'`).replace(/herzenPauseSekunden: \d+/, 'herzenPauseSekunden: 0');
       await route.fulfill({ response: antwort, body: text });
     });
     await ctx.route(SERVER + '/**', r => fs1.route(r));
