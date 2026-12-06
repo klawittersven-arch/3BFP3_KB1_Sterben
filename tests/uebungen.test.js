@@ -488,7 +488,7 @@ const fortschrittsServer = require('./server-nachbau');
     const ok10 = rang.length === 10 && rang[0].includes('Peter B.') && rang[0].includes('13:41') && rang[1].includes('Anna W.') && rang[9].includes('Leon');
     pruefe(ok10, 'C: Ziel: Top 10 in der Reihenfolge des Fertigwerdens (Uhrzeit): ' + rang.map(x => x.replace(/\s+/g, ' ')).join(' | '));
     const preise = await page.locator('.l-rang .l-preis').allInnerTexts();
-    pruefe(preise[0] === '🏆' && preise[1] === '🥇' && preise[2] === '🥈' && preise[3] === '🥉' && preise[4] === '', 'C: Platz 1 Pokal, 2–4 Gold/Silber/Bronze, ab 5 ohne');
+    pruefe(preise[0] === '🏆' && preise[1] === '🥇' && preise[2] === '🥈' && preise[3] === '🥉' && preise[4] === '' && preise[5] === '', 'C: Platz 1 Pokal, 2–4 Gold/Silber/Bronze, Platz 5 👍 – hier ⚠ (Max), daher ohne; ab 6 ohne');
     pruefe((await page.locator('.l-auch').innerText()).includes('Emma S., Tom'), 'C: ab Platz 11 „Auch fertig: …“ ohne Platz');
     pruefe(await page.locator('.l-rang .l-platz', { hasText: 'Max' }).locator('.l-warn').count() === 1, 'C: ⚠ beim Durchgeklickten in der Rangliste');
     pruefe(await page.locator('.l-pille').count() === 4, 'C: Fertige stehen nicht mehr in den Teil-Spalten');

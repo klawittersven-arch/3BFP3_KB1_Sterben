@@ -96,7 +96,7 @@
   // ---------- Anzeige ----------
   // Jede Person steht nur EINMAL am Beamer: bei der Übung, an der sie gerade arbeitet.
   // Wer alle Übungen fertig hat, steht in der Spalte „Ziel“ – in der Reihenfolge des Fertigwerdens (Top 10).
-  var PREISE = ['🏆', '🥇', '🥈', '🥉'];   // Platz 1 Pokal, Platz 2–4 Medaillen
+  var PREISE = ['🏆', '🥇', '🥈', '🥉', '👍'];   // Platz 1 Pokal, Platz 2–4 Medaillen, Platz 5 Daumen hoch (⚠ bekommt keins)
   var TOP = 10;
   var zielListe = [];
   function anzahlVon(U) { return U.karten ? U.karten.length : (U.woerter || []).length; }
@@ -156,7 +156,7 @@
       (top.length ? '<ol class="l-rang">' + top.map(function (z, i) {
         return '<li class="l-platz' + (i < 4 ? ' l-platz-' + (i + 1) : '') + '">' +
           '<span class="l-nr">' + (i + 1) + '.</span>' +
-          '<span class="l-preis" aria-hidden="true">' + (PREISE[i] || '') + '</span>' +
+          '<span class="l-preis" aria-hidden="true">' + (z.klick ? '' : PREISE[i] || '') + '</span>' +
           '<span class="l-name">' + esc(z.p.name) + (z.klick ? ' <span class="l-warn" title="beim ersten Versuch zu oft falsch">⚠</span>' : '') + '</span>' +
           '<span class="l-um">' + (z.um ? hhmm(z.um) : '') + '</span>' + wegKnopf(z.p) + '</li>';
       }).join('') + '</ol>' : '<p class="l-leer">Wer alle Teile gelöst hat, erscheint hier.</p>') +
@@ -222,12 +222,12 @@
       var z = liste[platz - 1];
       if (!z) return '<div class="l-stufe l-stufe-' + platz + ' l-stufe-leer"><div class="l-block">' + platz + '</div></div>';
       return '<div class="l-stufe l-stufe-' + platz + ' l-verdeckt" data-platz="' + platz + '">' +
-        '<div class="l-person"><span class="l-s-preis" aria-hidden="true">' + PREISE[platz - 1] + '</span>' +
+        '<div class="l-person"><span class="l-s-preis" aria-hidden="true">' + (z.klick ? '⚠' : PREISE[platz - 1]) + '</span>' +
         '<span class="l-s-name">' + esc(z.p.name) + '</span><span class="l-s-um">' + (z.um ? hhmm(z.um) + ' Uhr' : '') + '</span>' +
         '<span class="l-s-frage" aria-hidden="true">?</span></div><div class="l-block">' + platz + '</div></div>';
     };
     var vierter = liste[3] ? '<p class="l-vierter l-verdeckt" data-platz="4"><span class="l-s-frage" aria-hidden="true">Platz 4: ?</span>' +
-      '<span class="l-s-inhalt">4. ' + PREISE[3] + ' ' + esc(liste[3].p.name) + (liste[3].um ? ' · ' + hhmm(liste[3].um) + ' Uhr' : '') + '</span></p>' : '';
+      '<span class="l-s-inhalt">4. ' + (liste[3].klick ? '⚠' : PREISE[3]) + ' ' + esc(liste[3].p.name) + (liste[3].um ? ' · ' + hhmm(liste[3].um) + ' Uhr' : '') + '</span></p>' : '';
     el.innerHTML = '<div class="l-b-kopf"><span>Siegerehrung · ' + esc(document.title.replace(/ · Fortschritt$/, '')) + '</span>' +
       '<button type="button" class="l-knopf l-zweit" id="l-s-zu">Schließen</button></div>' +
       (liste.length ? '<div class="l-podest">' + stufe(2) + stufe(1) + stufe(3) + '</div>' + vierter +
@@ -383,7 +383,7 @@
       '<button type="button" class="l-knopf l-zweit" id="l-leeren">Liste leeren (neue Stunde)</button> ' +
       '<button type="button" class="l-knopf l-zweit" id="l-schluessel">Schlüssel ändern</button>' +
       '<p class="l-hinweis">Namen und Fortschritt werden nach spätestens 12 Stunden automatisch gelöscht. ' +
-      'Jeder Name steht nur bei der Übung, an der die Person gerade arbeitet. ⚠ = fertig, aber beim ersten Versuch zu oft falsch (durchgeklickt?).</p>';
+      'Jeder Name steht nur bei der Übung, an der die Person gerade arbeitet. ⚠ = fertig, aber beim ersten Versuch zu oft falsch (durchgeklickt?). 🏆 🥇 🥈 🥉 👍 = Platz 1 bis 5 im Ziel (nicht bei ⚠).</p>';
     document.getElementById('l-sieger').addEventListener('click', siegerehrung);
     document.getElementById('l-leeren').addEventListener('click', function () {
       if (!window.confirm('Alle Namen und Fortschritte für dieses Arbeitsblatt löschen?')) return;
