@@ -96,7 +96,22 @@
   // ---------- Anzeige ----------
   // Jede Person steht nur EINMAL am Beamer: bei der Übung, an der sie gerade arbeitet.
   // Wer alle Übungen fertig hat, steht in der Spalte „Ziel“ – in der Reihenfolge des Fertigwerdens (Top 10).
-  var PREISE = ['🏆', '🥇', '🥈', '🥉', '👍'];   // Platz 1 Pokal, Platz 2–4 Medaillen, Platz 5 Daumen hoch (⚠ bekommt keins)
+  var PREISE = ['🏆', '🥇', '🥈', '🥉', '👍'];   // Platz 1 Pokal, Platz 2–4 Medaillen, Platz 5 Daumen hoch (⚠ und ⛔ bekommen keins)
+  // „Keine Medaille“: Namen im Ziel antippen → ⛔ (z. B. QR-Code zu früh gescannt). Bleibt, auch wenn die Person
+  // am Handy neu lädt (gemerkt nach Name, nur in diesem Browser, höchstens 12 Stunden; „Liste leeren“ hebt alles auf).
+  var SPERR_SCHL = 'keine-medaille:' + raum;
+  var SPERR_DAUER = 12 * 3600 * 1000;
+  function nameSchl(n) { return String(n || '').toLowerCase().replace(/[.\s]+/g, ' ').trim(); }
+  function ladeSperren() {
+    var s = {};
+    try { s = JSON.parse(window.localStorage.getItem(SPERR_SCHL) || '{}') || {}; } catch (e) { s = {}; }
+    var jetzt = Date.now();
+    Object.keys(s).forEach(function (n) { if (!(jetzt - s[n] < SPERR_DAUER)) delete s[n]; });
+    return s;
+  }
+  function speichereSperren(s) { try { window.localStorage.setItem(SPERR_SCHL, JSON.stringify(s)); } catch (e) { /* ohne Speicher nur bis zum Neuladen */ } }
+  var sperren = ladeSperren();
+  function gesperrt(name) { return !!sperren[nameSchl(name)]; }
   var TOP = 10;
   var zielListe = [];
   function anzahlVon(U) { return U.karten ? U.karten.length : (U.woerter || []).length; }
@@ -115,7 +130,7 @@
           if (U.karten && s.erster < (U.mindestens || 0)) klick = true;
         } else offen.push({ uid: uid, g: g, n: n, t: s ? s.t : 0 });
       });
-      if (!offen.length) { ziel.push({ p: p, um: um, klick: klick }); return; }
+      if (!offen.length) { ziel.push({ p: p, um: um, klick: klick, gesperrt: gesperrt(p.name) }); return; }
       // aktuell: die zuletzt bearbeitete offene Übung – sonst die erste offene
       var aktiv = offen.filter(function (o) { return o.g >= 0; }).sort(function (a, b) { return b.t - a.t; })[0] || offen[0];
       spalten[aktiv.uid].push({ p: p, g: aktiv.g, n: aktiv.n });
@@ -123,8 +138,15 @@
     UEBUNGEN.forEach(function (uid) {
       spalten[uid].sort(function (a, b) { return (b.g - a.g) || a.p.name.localeCompare(b.p.name, 'de'); });
     });
-    ziel.sort(function (a, b) { return (a.um - b.um) || a.p.name.localeCompare(b.p.name, 'de'); });
+    // Wer durchgeklickt hat (⚠) oder keine Medaille bekommt (⛔), steht hinter allen anderen – die Plätze rücken nach.
+    ziel.sort(function (a, b) {
+      return ((a.klick || a.gesperrt) - (b.klick || b.gesperrt)) || (a.um - b.um) || a.p.name.localeCompare(b.p.name, 'de');
+    });
     return { spalten: spalten, ziel: ziel };
+  }
+  function nameKnopf(z) {
+    return '<button type="button" class="l-name-knopf" data-name="' + esc(z.p.name) + '" title="' +
+      (z.gesperrt ? 'Antippen: Medaille wieder erlauben' : 'Antippen: keine Medaille (z. B. zu früh gescannt)') + '">' + esc(z.p.name) + '</button>';
   }
   function wegKnopf(p) {
     return '<button type="button" class="l-weg" data-id="' + esc(p.id) + '" data-name="' + esc(p.name) + '" aria-label="' + esc(p.name) + ' entfernen">×</button>';
@@ -156,11 +178,13 @@
       (top.length ? '<ol class="l-rang">' + top.map(function (z, i) {
         return '<li class="l-platz' + (i < 4 ? ' l-platz-' + (i + 1) : '') + '">' +
           '<span class="l-nr">' + (i + 1) + '.</span>' +
-          '<span class="l-preis" aria-hidden="true">' + (z.klick ? '' : PREISE[i] || '') + '</span>' +
-          '<span class="l-name">' + esc(z.p.name) + (z.klick ? ' <span class="l-warn" title="beim ersten Versuch zu oft falsch">⚠</span>' : '') + '</span>' +
+          '<span class="l-preis" aria-hidden="true">' + (z.gesperrt ? '⛔' : z.klick ? '' : PREISE[i] || '') + '</span>' +
+          '<span class="l-name">' + nameKnopf(z) + (z.klick ? ' <span class="l-warn" title="beim ersten Versuch zu oft falsch">⚠</span>' : '') + '</span>' +
           '<span class="l-um">' + (z.um ? hhmm(z.um) : '') + '</span>' + wegKnopf(z.p) + '</li>';
       }).join('') + '</ol>' : '<p class="l-leer">Wer alle Teile gelöst hat, erscheint hier.</p>') +
-      (rest.length ? '<p class="l-auch"><strong>Auch fertig:</strong> ' + rest.map(function (z) { return esc(z.p.name); }).join(', ') + '</p>' : '') +
+      (rest.length ? '<p class="l-auch"><strong>Auch fertig:</strong> ' + rest.map(function (z) {
+        return (z.gesperrt ? '⛔ ' : '') + nameKnopf(z) + (z.klick ? ' ⚠' : '');
+      }).join(', ') + '</p>' : '') +
       '</section>';
     // Welche Karten waren beim ersten Versuch am häufigsten falsch – und welche Antwort wurde gewählt?
     var oftBloecke = UEBUNGEN.map(function (uid) {
@@ -199,6 +223,16 @@
         besprechen(b.getAttribute('data-uebung'), Number(b.getAttribute('data-index')));
       });
     });
+    Array.prototype.forEach.call(inhalt.querySelectorAll('.l-name-knopf'), function (b) {
+      b.addEventListener('click', function () {
+        var name = b.getAttribute('data-name'), schon = gesperrt(name);
+        if (!window.confirm(schon ? '„' + name + '“ darf wieder eine Medaille bekommen?' : '„' + name + '“ bekommt keine Medaille (⛔)?')) return;
+        sperren = ladeSperren();
+        if (schon) delete sperren[nameSchl(name)]; else sperren[nameSchl(name)] = Date.now();
+        speichereSperren(sperren);
+        if (letzterStand) zeichne(letzterStand);
+      });
+    });
     Array.prototype.forEach.call(inhalt.querySelectorAll('.l-weg'), function (b) {
       b.addEventListener('click', function () {
         if (!window.confirm('„' + b.getAttribute('data-name') + '“ von der Liste entfernen?')) return;
@@ -211,7 +245,7 @@
   // Stand beim Öffnen wird festgehalten (die Reihenfolge ändert sich während der Ehrung nicht).
   var sieger = null;
   function siegerehrung() {
-    var liste = zielListe.slice(0, 4);
+    var liste = zielListe.filter(function (z) { return !z.klick && !z.gesperrt; }).slice(0, 4);
     sieger = { liste: liste, offen: liste.length, el: document.createElement('div') };
     var el = sieger.el;
     el.className = 'l-sieger';
@@ -222,12 +256,12 @@
       var z = liste[platz - 1];
       if (!z) return '<div class="l-stufe l-stufe-' + platz + ' l-stufe-leer"><div class="l-block">' + platz + '</div></div>';
       return '<div class="l-stufe l-stufe-' + platz + ' l-verdeckt" data-platz="' + platz + '">' +
-        '<div class="l-person"><span class="l-s-preis" aria-hidden="true">' + (z.klick ? '⚠' : PREISE[platz - 1]) + '</span>' +
+        '<div class="l-person"><span class="l-s-preis" aria-hidden="true">' + PREISE[platz - 1] + '</span>' +
         '<span class="l-s-name">' + esc(z.p.name) + '</span><span class="l-s-um">' + (z.um ? hhmm(z.um) + ' Uhr' : '') + '</span>' +
         '<span class="l-s-frage" aria-hidden="true">?</span></div><div class="l-block">' + platz + '</div></div>';
     };
     var vierter = liste[3] ? '<p class="l-vierter l-verdeckt" data-platz="4"><span class="l-s-frage" aria-hidden="true">Platz 4: ?</span>' +
-      '<span class="l-s-inhalt">4. ' + (liste[3].klick ? '⚠' : PREISE[3]) + ' ' + esc(liste[3].p.name) + (liste[3].um ? ' · ' + hhmm(liste[3].um) + ' Uhr' : '') + '</span></p>' : '';
+      '<span class="l-s-inhalt">4. ' + PREISE[3] + ' ' + esc(liste[3].p.name) + (liste[3].um ? ' · ' + hhmm(liste[3].um) + ' Uhr' : '') + '</span></p>' : '';
     el.innerHTML = '<div class="l-b-kopf"><span>Siegerehrung · ' + esc(document.title.replace(/ · Fortschritt$/, '')) + '</span>' +
       '<button type="button" class="l-knopf l-zweit" id="l-s-zu">Schließen</button></div>' +
       (liste.length ? '<div class="l-podest">' + stufe(2) + stufe(1) + stufe(3) + '</div>' + vierter +
@@ -383,10 +417,12 @@
       '<button type="button" class="l-knopf l-zweit" id="l-leeren">Liste leeren (neue Stunde)</button> ' +
       '<button type="button" class="l-knopf l-zweit" id="l-schluessel">Schlüssel ändern</button>' +
       '<p class="l-hinweis">Namen und Fortschritt werden nach spätestens 12 Stunden automatisch gelöscht. ' +
-      'Jeder Name steht nur bei der Übung, an der die Person gerade arbeitet. ⚠ = fertig, aber beim ersten Versuch zu oft falsch (durchgeklickt?). 🏆 🥇 🥈 🥉 👍 = Platz 1 bis 5 im Ziel (nicht bei ⚠).</p>';
+      'Jeder Name steht nur bei der Übung, an der die Person gerade arbeitet. ⚠ = fertig, aber beim ersten Versuch zu oft falsch (durchgeklickt?). 🏆 🥇 🥈 🥉 👍 = Platz 1 bis 5 im Ziel (nicht bei ⚠) · Namen im Ziel antippen = ⛔ keine Medaille (z. B. zu früh gescannt).</p>';
     document.getElementById('l-sieger').addEventListener('click', siegerehrung);
     document.getElementById('l-leeren').addEventListener('click', function () {
       if (!window.confirm('Alle Namen und Fortschritte für dieses Arbeitsblatt löschen?')) return;
+      sperren = {};
+      speichereSperren(sperren);
       sende('/leeren').then(hole, hole);
     });
     document.getElementById('l-schluessel').addEventListener('click', function () {
