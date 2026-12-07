@@ -265,6 +265,22 @@
   }
   function abbrechen() { zug = null; hebeHervor(anfang === null ? [] : [anfang], 'anfang'); }
 
+  // ---------- Fabel zum Schluss (inhalte.js „fabel“): erst das Bild, dann der Text ----------
+  function fabelHtml() {
+    var F = U.fabel;
+    if (!F) return '';
+    var t = F.absaetze.map(function (a) {
+      if (typeof a === 'string') return '<p>' + fmt(a) + '</p>';
+      if (a.ueberschrift) return '<h3>' + fmt(a.ueberschrift) + '</h3>';
+      if (a.liste) return '<ul>' + a.liste.map(function (x) { return '<li>' + fmt(x) + '</li>'; }).join('') + '</ul>';
+      return '';
+    }).join('');
+    return '<section class="fabel" id="fabel">' +
+      (F.bild ? '<img class="fabel-bild" src="' + esc(F.bild) + '" alt="' + esc(F.bildAlt || '') + '" width="900" height="600" decoding="async">' : '') +
+      '<h2>' + esc(F.titel) + '</h2>' + (F.untertitel ? '<p class="fabel-unter">' + esc(F.untertitel) + '</p>' : '') +
+      '<div class="fabel-text">' + t + '</div></section>';
+  }
+
   // ---------- Anzeige ----------
   function alleGefunden() { return S.gefunden.length >= WOERTER.length; }
   function zeichne(neu) {
@@ -284,7 +300,7 @@
     bereich.hidden = false;
     bereich.className = 'abschluss';
     bereich.innerHTML = '<div class="weiter" role="status"><p class="weiter-titel"><span aria-hidden="true">✓</span> ' +
-      esc(A.fertigTitel) + '</p><p class="weiter-text">' + fmt(U.danach) + '</p></div>';
+      esc(A.fertigTitel) + '</p><p class="weiter-text">' + fmt(U.danach) + '</p></div>' + fabelHtml();
     nochmal.hidden = false;
     var l = lokal();
     if (l) { var geloest = lade(GELOEST, l) || {}; geloest[id] = Date.now(); speichere(GELOEST, geloest, l); }

@@ -10,7 +10,7 @@ const fs = require('fs');
 const path = require('path');
 
 const DOCS = path.join(__dirname, '..', 'docs');
-const TYPEN = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png' };
+const TYPEN = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.jpg': 'image/jpeg' };
 const SERVER = 'https://fortschritt.test';
 const SCHLUESSEL = 'test-schluessel';
 const IDS = ['tb2ab1x', 'tb2ab1y', 'tb2ab1z'];
@@ -304,6 +304,14 @@ const fortschrittsServer = require('./server-nachbau');
     for (const w of W.slice(4)) await wische(page, L.lagen[w].a, L.lagen[w].e);
     pruefe((await page.locator('#merksatz-bereich').innerText()).includes('alle 16 Begriffe'), 'A3: Abschluss nach 16 Wörtern');
     pruefe(await page.evaluate(id => !!JSON.parse(localStorage.getItem('kb1-sterben-geloest') || '{}')[id], ID3), 'A3: Teil 3 als gelöst gemerkt');
+    // Fabel zum Schluss: erst das Bild, dann der Text
+    await page.waitForFunction(() => { const b = document.querySelector('#fabel .fabel-bild'); return b && b.complete && b.naturalWidth > 0; });
+    pruefe(await page.locator('#fabel .fabel-bild').isVisible(), 'A3: Fabel-Bild erscheint nach dem Lösen');
+    pruefe(await page.evaluate(() => { const b = document.querySelector('#fabel .fabel-bild'), h = document.querySelector('#fabel h2'); return !!(b && h && (b.compareDocumentPosition(h) & Node.DOCUMENT_POSITION_FOLLOWING)); }), 'A3: erst das Bild, dann der Text der Fabel');
+    pruefe((await page.locator('#fabel').innerText()).includes('Wer dem Tod am nächsten ist') && await page.locator('#fabel li').count() === 5, 'A3: Fabeltext vollständig (mit Aufzählung)');
+    pruefe((await page.locator('.weiter-text').innerText()).includes('Fabel'), 'A3: Anweisung, die Fabel zu lesen');
+    pruefe(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), 'A3: Fabel ohne waagerechtes Scrollen');
+    await page.locator('#fabel').screenshot({ path: path.join(__dirname, 'handy-fabel.png') });
     await page.click('#noch-einmal');
     L = await gitterLesen(page);
     pruefe(L.text !== L2.text && (await page.locator('#fortschritt-text').innerText()).startsWith('0 von 16') && Object.values(L.anzahl).every(x => x === 1), 'A3: neues Gitter, von vorne');

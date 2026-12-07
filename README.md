@@ -58,6 +58,9 @@ dieses Themenblocks.
   (Abschreiben beim Nachbarn hilft nicht): je die Hälfte der Wörter → und ↓, nichts rückwärts oder schräg, jedes Wort genau
   einmal. Markieren: über das Wort wischen, ersten und letzten Buchstaben antippen oder alle Buchstaben nacheinander antippen.
   Neuladen behält Gitter und Stand; nach dem Lösen gibt es „Noch einmal mit neuem Gitter“. Ohne Herzen.
+- **Fabel zum Schluss** (Wert `fabel` bei `tb2ab1z` in `docs/inhalte.js`): Sind alle 16 Wörter gefunden, erscheint unter
+  „Übung abgeschlossen!“ die Fabel „Der Tod und der Sterbende“ (nach La Fontaine, in einfacher Sprache) – erst das Bild
+  (`docs/fabel.jpg`, 900 × 600, ca. 120 KB), dann der Text. Die Anweisung dazu steht in `danach`.
 - Erst wenn alle Karten gelöst sind, erscheinen „Übung abgeschlossen!“ und „Das Wichtigste in Kürze“. Wer einfach
   durchklickt (zu wenige Karten beim ersten Versuch richtig, Wert `mindestens`), bekommt „Hey, nicht einfach durchklicken!“.
 
@@ -110,6 +113,7 @@ docs/                    ← alles, was GitHub Pages veröffentlicht
   index.html             ← Startseite (nur Hinweis auf den QR-Code)
   tb2ab1x.html, tb2ab1y.html ← Teil 1 und Teil 2 (erzeugt mit werkzeuge/seiten_erzeugen.py)
   lehrer-tb2-ab1.html    ← Lehrerseite (ebenfalls erzeugt)
+  fabel.jpg              ← Bild zur Fabel nach dem Wortgitter
   sw.js                  ← Offline-Speicher (nach größeren Änderungen VERSION erhöhen)
 qr/                      ← QR-Codes
 werkzeuge/               ← QR-Codes und Seiten erzeugen

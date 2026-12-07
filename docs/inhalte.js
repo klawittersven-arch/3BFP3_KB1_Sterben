@@ -265,6 +265,38 @@ var INHALTE = {
     weiterTippenText: 'Noch kein gesuchtes Wort. Tippen Sie den letzten Buchstaben an – oder den ersten noch einmal, um neu zu beginnen.',
     listeTitel: 'Diese Wörter sind versteckt:',
     neuesGitter: 'Noch einmal mit neuem Gitter',
-    danach: 'Super – Sie haben alle 16 Begriffe gefunden! Vergleichen Sie jetzt Ihre Maßnahmen aus **Aufgabe 2** auf dem AB noch einmal mit den Erklärungen aus Teil 1.'
+    danach: 'Super – Sie haben alle 16 Begriffe gefunden! Zum Schluss: Schauen Sie sich zuerst das **Bild** an. Lesen Sie dann die **Fabel** darunter.',
+
+    /* Fabel – erscheint erst, wenn alle 16 Wörter gefunden sind: erst das Bild, dann der Text.
+       absaetze: jeder Eintrag ist ein Absatz; { ueberschrift: '…' } = Zwischenüberschrift,
+       { liste: ['…', '…'] } = Aufzählung. **fett** funktioniert. */
+    fabel: {
+      bild: 'fabel.jpg',
+      bildAlt: 'Zeichnung im alten Stil: Der Tod als Skelett mit Sense beugt sich zu einem alten Mann im Sessel. Der Mann hebt erschrocken die Hand.',
+      titel: 'Der Tod und der Sterbende',
+      untertitel: 'nach Jean de La Fontaine (1678)',
+      absaetze: [
+        'Ein Mann ist über 100 Jahre alt. Er liegt im Sterben. Da kommt der Tod zu ihm.',
+        'Der alte Mann beschwert sich:',
+        '„Warum hast du es so eilig? Du hast mich nicht gewarnt! Ich habe noch kein Testament geschrieben. Warte doch noch ein bisschen! Meine Frau will, dass wir zusammen in den Himmel gehen. Ich möchte auch noch etwas für meinen Neffen tun. Und ich will an mein Haus noch einen Anbau bauen. Warum bist du so schnell? Du bist ein schrecklicher Gott!“',
+        'Der Tod antwortet:',
+        '„Alter Mann, du bist überrascht? Das ist nicht fair. Du bist 100 Jahre alt! In Paris gibt es nur zwei Menschen, die so alt sind wie du. In ganz Frankreich gibt es nur zehn.',
+        'Du sagst: ‚Du hast mich nicht gewarnt.‘ Mit einer Warnung hättest du dich vorbereitet. Du hättest dein Testament geschrieben, deinem Neffen geholfen und dein Haus fertig gebaut.',
+        'Aber ich habe dich oft gewarnt:',
+        { liste: [
+          'Deine Hände und Füße haben gezittert.',
+          'Deine Stirn hat Falten bekommen.',
+          'Dein Herz und dein Kopf sind schwach geworden.',
+          'Du schmeckst, siehst und hörst kaum noch etwas.',
+          'Du spürst fast nichts mehr.'
+        ] },
+        'Die Sonne scheint – aber du hast nichts mehr davon. Dein Glück ist schon lange vorbei. Alle deine Freunde sind schon vor dir gestorben. Du hast es mit Angst gesehen.',
+        'Waren das nicht genug Warnungen? Ich glaube schon! Also komm jetzt mit, alter Mann, und jammere nicht! Dem Staat ist es egal, ob du ein Testament gemacht hast.“',
+        { ueberschrift: 'Was der Dichter dazu sagt:' },
+        'Der Tod hat recht. Wer sehr alt ist, soll das Leben so verlassen wie ein Gast ein Essen verlässt: Er sagt dem Gastgeber Danke, und seine Tasche ist schon gepackt. Wie lange will man die letzte Reise noch aufschieben?',
+        'Alter Mann, du beschwerst dich? Schau dir die jungen Menschen an: Sie gehen schnell in den Tod, zum Beispiel im Krieg. Das ist mutig und ehrenvoll. Aber sie sterben fast sicher, und oft schrecklich und blutig.',
+        'Doch ich rede umsonst. Denn: **Wer dem Tod am nächsten ist, will am wenigsten sterben.**'
+      ]
+    }
   }
 };
