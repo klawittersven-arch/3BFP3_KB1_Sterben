@@ -265,7 +265,7 @@ var INHALTE = {
     weiterTippenText: 'Noch kein gesuchtes Wort. Tippen Sie den letzten Buchstaben an – oder den ersten noch einmal, um neu zu beginnen.',
     listeTitel: 'Diese Wörter sind versteckt:',
     neuesGitter: 'Noch einmal mit neuem Gitter',
-    danach: 'Super – Sie haben alle 16 Begriffe gefunden! Zum Schluss: Schauen Sie sich zuerst das **Bild** an. Lesen Sie dann die **Fabel** darunter.',
+    danach: 'Super – Sie haben alle 16 Begriffe gefunden! Zum Schluss: eine **Fabel** über den Tod. Sehen Sie sich das Bild an und lesen Sie die Geschichte.',
 
     /* Fabel – erscheint erst, wenn alle 16 Wörter gefunden sind: erst das Bild, dann der Text.
        absaetze: jeder Eintrag ist ein Absatz; { ueberschrift: '…' } = Zwischenüberschrift,
