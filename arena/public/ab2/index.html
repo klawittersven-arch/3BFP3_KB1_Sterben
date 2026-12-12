@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#17212b">
+  <meta name="referrer" content="no-referrer">
+  <title>Handy-Übung</title>
+  <link rel="stylesheet" href="css/stil.css">
+  <link rel="stylesheet" href="css/arena.css">
+</head>
+<body class="handy verdeckt">
+  <main id="rahmen">
+    <header class="kopf">
+      <span class="logo" id="logo">Handy-Übung</span>
+      <span id="raum-anzeige"></span>
+      <span id="verbindung" class="punkt" title="Verbindung"></span>
+    </header>
+
+    <section id="anmeldung" hidden>
+      <h1>Mitmachen</h1>
+      <p id="test-hinweis" class="test-hinweis" hidden>🧪 <strong>Testversion</strong> mit Computergegnern – Ablauf wie bei den SuS. Es zählt nur in der Test-Arena.</p>
+      <form id="anmelde-form" class="karte" novalidate>
+        <label>Vorname
+          <input id="feld-vorname" maxlength="15" autocomplete="given-name" autocapitalize="words" spellcheck="false">
+        </label>
+        <label>Erster Buchstabe Ihres Nachnamens
+          <input id="feld-initial" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false">
+        </label>
+        <div class="feldtitel" id="klassen-titel">Ihre Klasse</div>
+        <div class="klassenwahl" id="klassenwahl">
+          <button type="button" data-klasse="1">3BFP3/1</button>
+          <button type="button" data-klasse="2">3BFP3/2</button>
+        </div>
+        <p id="anmelde-fehler" class="fehler" role="alert"></p>
+        <button type="submit">Weiter</button>
+      </form>
+    </section>
+
+    <section id="schloss" hidden>
+      <h1>📝 Sterbephasen zuordnen</h1>
+      <div class="zu-kopf">
+        <span id="zu-fortschritt">Satz 1 von 7</span>
+        <span id="zu-herzen" class="zu-herzen" aria-label="Herzen"></span>
+      </div>
+      <div class="karte zu-karte"><p id="zu-text" class="zu-text"></p></div>
+      <p id="zu-frage" class="tipp">In welcher Sterbephase ist dieser Mensch? Tippen Sie an.</p>
+      <div id="zu-knoepfe" class="zu-knoepfe"></div>
+      <div id="zu-rueckmeldung" class="zu-rueckmeldung" role="status" hidden></div>
+      <button id="zu-weiter" type="button" hidden>Weiter →</button>
+    </section>
+
+    <section id="lobby" hidden>
+      <h1>Hallo <span class="mein-name"></span>!</h1>
+      <div class="karte lobby-karte">
+        <div class="lobby-zeile"><span>Ihre Siege</span><strong id="meine-siege">0</strong></div>
+        <p id="lobby-text" class="gross">Sie warten auf eine zweite Person …</p>
+        <div id="lobby-countdown" class="lobby-countdown" hidden></div>
+      </div>
+      <button class="vollbild-knopf" data-vollbild hidden>⛶ Vollbild an</button>
+      <button id="test-neu" class="leise" type="button" hidden>🔄 Test von vorn (neue Anmeldung, Zuordnung von vorn)</button>
+      <p class="tipp">Sobald zwei Personen warten, wird noch 15 Sekunden auf weitere gewartet (bis zu 4 Panzer je Map) – dann startet die Runde (60 Sekunden).
+        Warten Sie 30 Sekunden allein, spielen Sie gegen den Computer (CPU).
+        Wer zerstört wird, kommt hierher zurück. Zum Spielen das Handy am besten <strong>quer</strong> halten.</p>
+    </section>
+
+    <section id="info" hidden>
+      <div id="info-bild" class="info-bild" aria-hidden="true"></div>
+      <h1 id="info-titel"></h1>
+      <p id="info-text" class="gross"></p>
+      <button id="info-knopf" type="button" hidden>Los geht's</button>
+    </section>
+  </main>
+
+  <div id="spielansicht" class="probe-raster" hidden>
+    <div class="spielflaeche">
+      <canvas id="spiel" width="384" height="216" aria-label="Spielfeld"></canvas>
+      <div id="uebung-hinweis" class="uebung-hinweis" hidden></div>
+      <div id="spiel-hinweis" class="ende-anzeige" hidden>
+        <div id="hinweis-bild" class="pokal" aria-hidden="true"></div>
+        <p id="hinweis-titel"></p>
+        <small id="hinweis-text"></small>
+        <button id="hinweis-vollbild" class="vollbild-knopf" data-vollbild hidden>⛶ Vollbild an</button>
+      </div>
+    </div>
+    <aside class="steuerpult">
+      <div class="spielkopf">
+        <strong id="partie-name"></strong>
+        <span id="meine-farbe" class="meine-farbe"></span>
+        <button class="leise klein" data-vollbild title="Vollbild" aria-label="Vollbild" hidden>⛶</button>
+      </div>
+      <div class="feuer-zeile">
+        <div class="salve-anzeige"><span id="salve-zahl">–</span><small>bis zur Salve</small></div>
+        <div class="energie"><small>Energie</small><span id="energie-wert"></span></div>
+      </div>
+      <div class="regler">
+        <div class="regler-kopf"><span>Winkel</span><output id="winkel-wert"></output></div>
+        <div class="regler-zeile">
+          <button class="leise rund" data-schritt="winkel" data-wert="-1" aria-label="weiter nach links">◀</button>
+          <input id="winkel" type="range" min="0" max="76" step="1">
+          <button class="leise rund" data-schritt="winkel" data-wert="1" aria-label="weiter nach rechts">▶</button>
+        </div>
+      </div>
+      <div class="regler">
+        <div class="regler-kopf"><span>Kraft</span><output id="kraft-wert"></output></div>
+        <div class="regler-zeile">
+          <button class="leise rund" data-schritt="kraft" data-wert="-1" aria-label="weniger Kraft">−</button>
+          <input id="kraft" type="range" min="1" max="50" step="1">
+          <button class="leise rund" data-schritt="kraft" data-wert="1" aria-label="mehr Kraft">+</button>
+        </div>
+      </div>
+    </aside>
+  </div>
+  <dialog id="iphone-hilfe">
+    <h2>Vollbild auf dem iPhone</h2>
+    <p>Auf dem iPhone erlaubt Safari Webseiten kein Vollbild. Das Spiel geht trotzdem – halten Sie das Handy einfach quer.</p>
+    <form method="dialog"><button>Verstanden</button></form>
+  </dialog>
+  <footer class="urheber-handy">Spiel nach „Cannonhill“ von Dirk Plate (Grafiken mit Erlaubnis), angepasst für den Unterricht.</footer>
+  <script type="module" src="js/arena-handy.js"></script>
+</body>
+</html>

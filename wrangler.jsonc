@@ -1,0 +1,23 @@
+// Cloudflare-Konfiguration: KB I (3BFP3) · Sterben und Tod · Handy-Übung mit Arena (AB „Sterbephasen nach Kübler-Ross“).
+// Nur der Ordner arena/ gehört zum Cloudflare-Projekt. Die übrigen Übungen (Ordner docs/) bleiben bei GitHub Pages.
+// Das Cloudflare-Projekt heißt „kb1-sterben“ (Adresse im QR-Code auf dem AB: https://kb1-sterben.klawittersven.workers.dev/ab2/).
+// Einmal in Cloudflare mit diesem Repository verknüpfen; danach geht jede Änderung nach ca. einer Minute online.
+{
+  "name": "kb1-sterben",
+  "main": "arena/worker/index.js",
+  "compatibility_date": "2026-10-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "assets": { "directory": "./arena/public", "binding": "ASSETS" },
+  "durable_objects": {
+    "bindings": [
+      // Arena: eine je Klasse und Tag
+      { "name": "ARENA", "class_name": "ArenaRaum" }
+    ]
+  },
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["ArenaRaum"] }
+  ],
+  // Keine Protokolle bei Cloudflare speichern (enthielten sonst Namen).
+  "observability": { "enabled": false }
+}

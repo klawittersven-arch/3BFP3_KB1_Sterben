@@ -119,3 +119,45 @@ qr/                      ← QR-Codes
 werkzeuge/               ← QR-Codes und Seiten erzeugen
 tests/                   ← automatische Tests
 ```
+
+## Handy-Übung mit Arena zum AB „Sterbephasen nach Kübler-Ross“ (Cloudflare, Ordner `arena/`)
+
+Für die Schnellen (freiwillig). Läuft **nicht** bei GitHub Pages, sondern als eigenes Cloudflare-Projekt **kb1-sterben**
+(Durable Object für die Live-Verbindung). Der Spielteil ist aus der Krisen-Arena (Repository `3BFP2_ETH_Krise`) übernommen.
+
+| Wofür | Adresse |
+|---|---|
+| Handy (QR-Code auf dem AB, `qr/qr_ab2.png`) | https://kb1-sterben.klawittersven.workers.dev/ab2/ |
+| Beamer 3BFP3/1 | https://kb1-sterben.klawittersven.workers.dev/ab2/beamer?klasse=1 |
+| Beamer 3BFP3/2 | https://kb1-sterben.klawittersven.workers.dev/ab2/beamer?klasse=2 |
+| Testversion mit Computergegnern | Handy …/ab2/?klasse=test · Beamer …/ab2/beamer?klasse=test |
+
+**Ablauf am Handy**
+1. Vorname (bei gleichem Vornamen + Anfangsbuchstabe des Nachnamens) und Klasse – kein Raumcode, eine Arena je Klasse und Tag.
+2. **Sterbephasen zuordnen:** 7 Sätze von sterbenden Menschen (zufällige Reihenfolge) je einer der fünf Phasen zuordnen
+   (Begriffe nach Pflegias). Richtig → grün mit Erklärung, „Weiter“. Falsch → Tipp ohne Lösung, ein Herz weg.
+   2 Herzen; sind beide weg: 15 Sekunden Pause, dann von vorn in neuer Reihenfolge. Der Server prüft jede Antwort.
+   Sätze, Erklärungen und Tipps: `arena/public/ab2/js/karten.js`.
+3. **Überraschung:** Bis hierher sehen AB, Folie, Handy („Handy-Übung“) und Beamer („Sterbephasen zuordnen“) aus wie eine
+   normale Übung. Danach: „Überraschung! Die Übung ist noch nicht zu Ende …“ → Übung mit Zielscheibe → Lobby →
+   Runden im Artillerie-Spiel (60 s, nur Raketen, kein Wind). Wer 30 s allein wartet, spielt gegen „CPU“. Das Spiel heißt jetzt „Arena“.
+
+**Beamer:** zuerst Stand der Zuordnung je Name (z. B. 📝 5/7 ❤️, ⏸ Pause) und „Häufige Fehler“, sobald die oder der Erste
+fertig ist die Bestenliste nach Siegen (🏆 Platz 1, 🥇🥈🥉 Platz 2–4, 👍 Platz 5). Namen antippen: ⛔ keine Medaille oder
+entfernen. „🏁 Spiel beenden“ → Siegerehrung. Menü: Vollbild, QR groß, Liste leeren, andere Klasse. Kein Kennwort.
+
+**Datenschutz:** gespeichert werden nur Vorname, Stand der Zuordnung, Siege und die Zahl falscher Antworten je Satz –
+nach 16 Stunden wird alles gelöscht. Keine Protokolle bei Cloudflare.
+
+**Einmalig einrichten (Cloudflare):** Workers & Pages → Create → **Import a repository** → dieses Repository →
+Projektname **kb1-sterben** (dann stimmt die Adresse im QR-Code) → Deploy. Die Datei `wrangler.jsonc` im Hauptordner
+sagt Cloudflare, dass nur `arena/` gebraucht wird. Danach geht jede Änderung an `main` nach ca. einer Minute online.
+Die übrigen Übungen in `docs/` bleiben unverändert bei GitHub Pages.
+
+**Prüfungen:** `node arena/tests/arena.test.mjs` (Zuordnung + Simulation mit echtem Spielkern),
+`node arena/tests/arena-testmodus.test.mjs`, Browser-Test: `python3 -m http.server 8788 -d arena/public &` und
+`NODE_PATH=<playwright> node arena/tests/arena-e2e.mjs`.
+
+**Danksagung (Arena):** Dirk Plate – Cannonhill (Programmierung), Heiko Plate – Sound und Musik; Spiellogik und Grafiken
+(`arena/public/ab2/img/`) aus dem Original, mit Erlaubnis verwendet (übernommen aus KBS-Cannonhill). univrsal – SDL2-Portierung
+cannonhill-sdl. Kazuhiko Arase – qrcode-generator (MIT, `arena/public/ab2/js/vendor/`).
