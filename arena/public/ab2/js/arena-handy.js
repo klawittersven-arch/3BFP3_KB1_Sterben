@@ -318,7 +318,10 @@ function baueKnoepfe() {
     const nr = document.createElement('span');
     nr.className = 'zu-nr';
     nr.textContent = `${p.nr}`;
-    k.append(nr, document.createTextNode(p.name));
+    const zusatz = document.createElement('span');
+    zusatz.className = 'zu-zusatz';
+    zusatz.textContent = ` (${p.zusatz})`;
+    k.append(nr, document.createTextNode(p.name), zusatz);
     k.addEventListener('click', () => waehle(p.k, k));
     feld.append(k);
   }

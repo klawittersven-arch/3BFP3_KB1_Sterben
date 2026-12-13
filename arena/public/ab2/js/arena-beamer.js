@@ -6,7 +6,7 @@ import { verbinde } from './verbindung.js';
 import { qrcode } from './vendor/qrcode.mjs';
 
 const KLASSEN = { 1: '3BFP3/1', 2: '3BFP3/2', test: 'Testversion' };
-const PHASENNAME = { N: 'Nicht-Wahrhaben-Wollen', W: 'Wut/Zorn', V: 'Verhandeln', D: 'Depression/Trauer', Z: 'Zustimmung' };
+const PHASENNAME = { N: 'Nicht-Wahrhaben-Wollen', W: 'Wut', V: 'Verhandeln', D: 'Depression', Z: 'Zustimmung' };
 const MEDAILLEN = ['', '🏆', '🥇', '🥈', '🥉', '👍'];
 const params = new URLSearchParams(location.search);
 const KLASSE = /^([12]|test)$/.test(params.get('klasse') || '') ? params.get('klasse') : null;

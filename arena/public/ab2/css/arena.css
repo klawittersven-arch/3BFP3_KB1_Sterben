@@ -310,6 +310,7 @@ body.arena-beamer {
   font-weight: 800;
   color: var(--akzent);
 }
+.zu-knoepfe button .zu-zusatz { font-weight: 500; color: var(--gedimmt); }
 .zu-knoepfe button:disabled { opacity: 0.45; }
 .zu-knoepfe button.zu-richtig { background: #e6f4ea; border-color: var(--gut); opacity: 1; }
 .zu-knoepfe button.zu-falsch { background: #fdecef; border-color: var(--mittel); }

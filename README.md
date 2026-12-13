@@ -135,7 +135,7 @@ Für die Schnellen (freiwillig). Läuft **nicht** bei GitHub Pages, sondern als 
 **Ablauf am Handy**
 1. Vorname (bei gleichem Vornamen + Anfangsbuchstabe des Nachnamens) und Klasse – kein Raumcode, eine Arena je Klasse und Tag.
 2. **Sterbephasen zuordnen:** 7 Sätze von sterbenden Menschen (zufällige Reihenfolge) je einer der fünf Phasen zuordnen
-   (Begriffe nach Pflegias). Richtig → grün mit Erklärung, „Weiter“. Falsch → Tipp ohne Lösung, ein Herz weg.
+   (Begriffe wie auf dem AB, z. B. „Wut (= Zorn)“). Richtig → grün mit Erklärung, „Weiter“. Falsch → Tipp ohne Lösung, ein Herz weg.
    2 Herzen; sind beide weg: 15 Sekunden Pause, dann von vorn in neuer Reihenfolge. Der Server prüft jede Antwort.
    Sätze, Erklärungen und Tipps: `arena/public/ab2/js/karten.js`.
 3. **Überraschung:** Bis hierher sehen AB, Folie, Handy („Handy-Übung“) und Beamer („Sterbephasen zuordnen“) aus wie eine

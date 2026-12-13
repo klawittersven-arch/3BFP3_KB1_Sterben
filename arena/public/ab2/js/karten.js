@@ -2,12 +2,13 @@
 // Sieben Sätze von sterbenden Menschen je einer Sterbephase zuordnen. Diese Datei nutzen Handy UND Server
 // (arena/worker/arena.js prüft die Antworten). Fachbegriffe nach Pflegias Band 1, S. 768–769.
 
+// Namen wie auf dem AB: Pflegias-Begriff, dahinter „= …“ (Wort aus dem BW-Examen bzw. zweiter Begriff aus Pflegias)
 export const PHASEN = [
-  { k: 'N', nr: 1, name: 'Nicht-Wahrhaben-Wollen und Isolierung' },
-  { k: 'W', nr: 2, name: 'Wut/Zorn' },
-  { k: 'V', nr: 3, name: 'Verhandeln' },
-  { k: 'D', nr: 4, name: 'Depression/Trauer' },
-  { k: 'Z', nr: 5, name: 'Zustimmung' },
+  { k: 'N', nr: 1, name: 'Nicht-Wahrhaben-Wollen und Isolierung', zusatz: '= Verleugnung' },
+  { k: 'W', nr: 2, name: 'Wut', zusatz: '= Zorn' },
+  { k: 'V', nr: 3, name: 'Verhandeln', zusatz: '= Verhandlung' },
+  { k: 'D', nr: 4, name: 'Depression', zusatz: '= Trauer' },
+  { k: 'Z', nr: 5, name: 'Zustimmung', zusatz: '= Akzeptanz' },
 ];
 
 export const HERZEN = 2;            // jeder Fehler kostet ein Herz
@@ -19,10 +20,10 @@ export const KARTEN = [
     erklaerung: 'Nicht-Wahrhaben-Wollen: Der Mensch glaubt die Diagnose nicht und sucht einen anderen Arzt.',
     tipp: 'Glaubt der Mensch die Diagnose schon?' },
   { id: 'k2', phase: 'W', text: '„Lassen Sie mich in Ruhe! Nie machen Sie etwas richtig!“',
-    erklaerung: 'Wut/Zorn: Die Wut trifft oft Pflegende. Nicht persönlich nehmen – sie kommt aus der Hilflosigkeit.',
+    erklaerung: 'Wut: Die Wut trifft oft Pflegende. Nicht persönlich nehmen – sie kommt aus der Hilflosigkeit.',
     tipp: 'Wie spricht der Mensch mit der Pflegekraft?' },
   { id: 'k3', phase: 'W', text: '„Warum ich? Mein Nachbar raucht seit 40 Jahren und ist gesund!“',
-    erklaerung: 'Wut/Zorn: Der Mensch findet sein Schicksal ungerecht.',
+    erklaerung: 'Wut: Der Mensch findet sein Schicksal ungerecht.',
     tipp: 'Welches Gefühl steckt hinter „Warum ich?“?' },
   { id: 'k4', phase: 'V', text: '„Wenn ich jetzt ganz gesund esse, erlebe ich vielleicht noch Weihnachten.“',
     erklaerung: 'Verhandeln: Der Mensch möchte mehr Lebenszeit, um ein wichtiges Ereignis zu erleben.',
@@ -31,7 +32,7 @@ export const KARTEN = [
     erklaerung: 'Verhandeln: Der Mensch bietet etwas an, um mehr Zeit zu bekommen.',
     tipp: 'Der Mensch weiß, dass er sterben wird. Was versucht er?' },
   { id: 'k6', phase: 'D', text: 'Eine Patientin weint: „Ich habe keine Kraft mehr. Ich muss alles verlassen, was ich liebe.“',
-    erklaerung: 'Depression/Trauer: Die Patientin ist tief traurig über alles, was sie verliert. Trauer zulassen – nicht aufheitern.',
+    erklaerung: 'Depression: Die Patientin ist tief traurig über alles, was sie verliert. Trauer zulassen – nicht aufheitern.',
     tipp: 'Ist die Patientin ruhig und bereit – oder tief traurig?' },
   { id: 'k7', phase: 'Z', text: '„Ich habe keine Angst mehr. Ich bin bereit zu gehen.“',
     erklaerung: 'Zustimmung: Der Mensch sieht seinem Tod ruhig entgegen.',
