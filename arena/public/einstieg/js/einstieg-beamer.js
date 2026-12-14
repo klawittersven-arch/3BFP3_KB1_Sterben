@@ -161,7 +161,7 @@ function ansichtAufgeloest() {
   const reihe = el('div', 'e-kr-gross');
   kr.reihenfolge.forEach((n, i) => {
     const z = el('div', 'e-kr-karte');
-    z.append(bildKachel(n), el('div', 'e-kr-name', kr.phasen[i]));
+    z.append(bildKachel(n, false, true), el('div', 'e-kr-name', kr.phasen[i]));
     reihe.append(z);
   });
   w.append(reihe);

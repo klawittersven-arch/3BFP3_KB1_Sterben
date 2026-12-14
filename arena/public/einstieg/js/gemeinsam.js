@@ -11,7 +11,8 @@ export const BILD_TEXT = {   // Alternativtexte (keine Phasennamen – sonst wä
   4: 'Bild D: Der alte Mann sitzt zusammengesunken und hält die Hand vor das Gesicht.',
   5: 'Bild N: Der alte Mann wendet sich ab und hebt abwehrend die Hand.',
 };
-export const bildUrl = (n) => `/einstieg/img/bild${n}.jpg`;
+export const bildUrl = (n) => `/einstieg/img/bild${n}.jpg`;            // ganzes Bild (Beamer, Auflösung)
+export const ausschnittUrl = (n) => `/einstieg/img/ausschnitt${n}.jpg`; // nur der alte Mann (Handy, kleine Vorschaubilder)
 
 export function el(tag, klasse, text) {
   const e = document.createElement(tag);
@@ -20,10 +21,11 @@ export function el(tag, klasse, text) {
   return e;
 }
 
-export function bildKachel(n, klein) {
-  const k = el('div', 'e-kachel' + (klein ? ' klein' : ''));
+/** Kachel mit Buchstaben; ganz = ganzes Bild statt Ausschnitt (nur die großen Bilder am Beamer). */
+export function bildKachel(n, klein, ganz) {
+  const k = el('div', 'e-kachel' + (klein ? ' klein' : '') + (ganz ? ' ganz' : ''));
   const img = el('img');
-  img.src = bildUrl(n);
+  img.src = ganz ? bildUrl(n) : ausschnittUrl(n);
   img.alt = BILD_TEXT[n];
   img.draggable = false;
   k.append(img, el('span', 'e-nummer', BUCHSTABE[n]));
