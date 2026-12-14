@@ -158,6 +158,34 @@ Die übrigen Übungen in `docs/` bleiben unverändert bei GitHub Pages.
 `node arena/tests/arena-testmodus.test.mjs`, Browser-Test: `python3 -m http.server 8788 -d arena/public &` und
 `NODE_PATH=<playwright> node arena/tests/arena-e2e.mjs`.
 
+## Einstieg „In welcher Reihenfolge?“ zum AB „Sterbephasen nach Kübler-Ross“ (Cloudflare, Ordner `arena/public/einstieg/`)
+
+Think-Pair-Share mit den fünf Fabel-Bildern („Der Tod und der Sterbende“, gleiche Szene, der alte Mann reagiert jedes Mal anders).
+Läuft im selben Cloudflare-Projekt **kb1-sterben** wie die Arena (eigenes Durable Object `EinstiegRaum`, Code `arena/worker/einstieg.js`).
+
+| Wofür | Adresse |
+|---|---|
+| Handy (QR-Code auf der Folie) | https://kb1-sterben.klawittersven.workers.dev/einstieg/ |
+| Beamer 3BFP3/1 | https://kb1-sterben.klawittersven.workers.dev/einstieg/beamer?klasse=1 |
+| Beamer 3BFP3/2 | https://kb1-sterben.klawittersven.workers.dev/einstieg/beamer?klasse=2 |
+| Testversion | Handy …/einstieg/?klasse=test · Beamer …/einstieg/beamer?klasse=test |
+
+**Bilder** (`arena/public/einstieg/img/`, Nummern wie auf den Folien): 1 bittet um Zeit · 2 ruhig, Hände gefaltet · 3 droht mit der Faust ·
+4 zusammengesunken, Hand vor dem Gesicht · 5 wendet sich ab. Reihenfolge nach Kübler-Ross: **5 – 3 – 1 – 4 – 2**.
+
+**Handy:** Vorname (Anfangsbuchstabe des Nachnamens nur, wenn der Vorname in der Klasse schon vergeben ist) und Klasse →
+Bilder in der eigenen Reihenfolge antippen → abschicken („Warum? Erklären Sie es Ihrem Nachbarn“) → ändern möglich, solange gesammelt wird.
+Kein Richtig/Falsch. Nach der Auflösung zeigt das Handy die Reihenfolge nach Kübler-Ross neben der eigenen und fragt „Muss es immer so ablaufen?“.
+
+**Beamer:** 1. Sammeln: QR-Code, wer abgegeben hat (Reihenfolgen verdeckt). 2. **📊 Ergebnis zeigen** (Abgabe gesperrt): je Platz
+(Zuerst … Am Ende) die Bilder mit Anzahl, häufigste Reihenfolgen, auf Wunsch Namen mit Reihenfolge. 3. **🎓 Kübler-Ross zeigen**:
+Reihenfolge mit Phasennamen und „x von n haben genau diese Reihenfolge gewählt – sind die anderen falsch?“. Namen antippen: entfernen.
+Menü: Vollbild, QR groß, Liste leeren, andere Klasse. Kein Kennwort, keine Medaillen (es geht ums Nachdenken, nicht ums Tempo).
+
+**Datenschutz:** gespeichert werden nur Vorname, eine zufällige Geräte-Kennung und die Reihenfolge – nach 16 Stunden wird alles gelöscht.
+
+**Prüfung:** `node arena/tests/einstieg.test.mjs`
+
 **Danksagung (Arena):** Dirk Plate – Cannonhill (Programmierung), Heiko Plate – Sound und Musik; Spiellogik und Grafiken
 (`arena/public/ab2/img/`) aus dem Original, mit Erlaubnis verwendet (übernommen aus KBS-Cannonhill). univrsal – SDL2-Portierung
 cannonhill-sdl. Kazuhiko Arase – qrcode-generator (MIT, `arena/public/ab2/js/vendor/`).

@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#17212b">
+  <meta name="referrer" content="no-referrer">
+  <title>In welcher Reihenfolge?</title>
+  <link rel="stylesheet" href="/ab2/css/stil.css">
+  <link rel="stylesheet" href="css/einstieg.css">
+</head>
+<body class="handy">
+  <main id="rahmen" class="e-rahmen">
+    <header class="e-kopf">
+      <span class="e-logo">In welcher Reihenfolge?</span>
+      <span id="mein-name" class="e-name"></span>
+    </header>
+
+    <section id="anmeldung" hidden>
+      <h1>Mitmachen</h1>
+      <form id="anmelde-form" class="e-karte" novalidate>
+        <p class="e-hinweis">Bitte Vorname + Anfangsbuchstabe des Nachnamens.</p>
+        <label>Vorname
+          <input id="feld-vorname" maxlength="15" autocomplete="given-name" autocapitalize="words" spellcheck="false">
+        </label>
+        <label>Erster Buchstabe Ihres Nachnamens
+          <input id="feld-initial" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false">
+        </label>
+        <div id="klassen-block">
+          <div class="e-feldtitel">Ihre Klasse</div>
+          <div class="e-klassenwahl" id="klassenwahl">
+            <button type="button" class="leise" data-klasse="1">3BFP3/1</button>
+            <button type="button" class="leise" data-klasse="2">3BFP3/2</button>
+          </div>
+        </div>
+        <div id="konflikt" class="e-konflikt" hidden>
+          <p id="konflikt-text"></p>
+          <div class="e-reihe">
+            <button type="button" id="konflikt-ja">Ja, das bin ich</button>
+            <button type="button" id="konflikt-nein" class="leise">Nein</button>
+          </div>
+        </div>
+        <p id="anmelde-fehler" class="e-fehler" role="alert"></p>
+        <button type="submit" id="anmelde-knopf">Weiter</button>
+      </form>
+    </section>
+
+    <section id="sortieren" hidden>
+      <h1>Was fühlt der Mann zuerst?</h1>
+      <p class="e-auftrag">Ein Mensch erfährt: <strong>Er stirbt bald.</strong> In welcher Reihenfolge erlebt er diese Gefühle?<br>
+        <strong>Tippen Sie die Bilder in Ihrer Reihenfolge an.</strong></p>
+      <ol id="plaetze" class="e-plaetze"></ol>
+      <div id="bilder" class="e-bilder"></div>
+      <p id="sortier-fehler" class="e-fehler" role="alert"></p>
+      <div class="e-reihe">
+        <button type="button" id="von-vorn" class="leise">↺ Von vorn</button>
+        <button type="button" id="abschicken" disabled>Abschicken ✓</button>
+      </div>
+    </section>
+
+    <section id="abgegeben" hidden>
+      <h1>✓ Abgeschickt!</h1>
+      <div class="e-karte">
+        <div class="e-feldtitel">Ihre Reihenfolge</div>
+        <div id="meine-reihe" class="e-reihe-bilder"></div>
+      </div>
+      <p id="abgegeben-text" class="e-gross">🤔 <strong>Warum diese Reihenfolge?</strong><br>Erklären Sie es gleich Ihrer Nachbarin oder Ihrem Nachbarn.</p>
+      <button type="button" id="aendern" class="leise">✏️ Reihenfolge ändern</button>
+    </section>
+
+    <section id="aufloesung" hidden>
+      <h1>So sieht es Elisabeth Kübler-Ross</h1>
+      <div id="kr-reihe" class="e-kr"></div>
+      <div class="e-karte" id="vergleich-karte">
+        <div class="e-feldtitel">Ihre Reihenfolge</div>
+        <div id="meine-reihe-2" class="e-reihe-bilder"></div>
+      </div>
+      <p class="e-gross">🤔 <strong>Muss es immer so ablaufen?</strong></p>
+    </section>
+  </main>
+  <script type="module" src="js/einstieg-handy.js"></script>
+</body>
+</html>
