@@ -164,6 +164,20 @@ async function abschicken() {
 // Neu antippen (leer beginnen): Nach dem 5. Bild wird die neue Reihenfolge automatisch abgeschickt; bis dahin gilt die alte.
 $('aendern').onclick = () => { bearbeiten = true; auswahl = []; sortierenZeigen(); };
 
+/** Große Bilder untereinander (Seite „Abgeschickt!“) – zum Erklären am Platz, man scrollt durch. */
+function listeZeichnen(ziel, reihe) {
+  const schluessel = reihe.join('');
+  if (ziel.dataset.reihe === schluessel) return;   // nur neu zeichnen, wenn sich die Reihenfolge geändert hat (sonst springt das Bild beim Scrollen)
+  ziel.dataset.reihe = schluessel;
+  ziel.replaceChildren();
+  reihe.forEach((n, i) => {
+    if (i) ziel.append(el('div', 'e-pfeil-runter', '↓'));
+    const karte = el('div', 'e-listen-platz');
+    karte.append(el('div', 'e-listen-name', PLATZ_NAMEN[i]), bildKachel(n));
+    ziel.append(karte);
+  });
+}
+
 function reiheZeichnen(ziel, reihe) {
   ziel.replaceChildren();
   reihe.forEach((n, i) => {
@@ -192,7 +206,8 @@ function neuerStand(d) {
   }
   if (d.meine && !bearbeiten) {
     zeige('abgegeben');
-    reiheZeichnen($('meine-reihe'), d.meine);
+    $('scroll-hinweis').hidden = false;
+    listeZeichnen($('meine-reihe'), d.meine);
     const offen = d.phase === 'sammeln';
     $('aendern').hidden = !offen;
     $('abgegeben-text').innerHTML = offen
@@ -202,6 +217,8 @@ function neuerStand(d) {
   }
   if (d.phase !== 'sammeln') {
     zeige('abgegeben');
+    $('scroll-hinweis').hidden = true;
+    $('meine-reihe').dataset.reihe = '';
     $('meine-reihe').replaceChildren(el('p', null, 'Die Abgabe ist geschlossen.'));
     $('aendern').hidden = true;
     $('abgegeben-text').innerHTML = '👀 <strong>Schauen Sie jetzt auf den Beamer.</strong>';
