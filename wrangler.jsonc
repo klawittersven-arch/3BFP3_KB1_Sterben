@@ -12,11 +12,14 @@
   "durable_objects": {
     "bindings": [
       // Arena: eine je Klasse und Tag
-      { "name": "ARENA", "class_name": "ArenaRaum" }
+      { "name": "ARENA", "class_name": "ArenaRaum" },
+      // Einstieg „Reihenfolge der Fabel-Bilder“: einer je Klasse und Tag
+      { "name": "EINSTIEG", "class_name": "EinstiegRaum" }
     ]
   },
   "migrations": [
-    { "tag": "v1", "new_sqlite_classes": ["ArenaRaum"] }
+    { "tag": "v1", "new_sqlite_classes": ["ArenaRaum"] },
+    { "tag": "v2", "new_sqlite_classes": ["EinstiegRaum"] }
   ],
   // Keine Protokolle bei Cloudflare speichern (enthielten sonst Namen).
   "observability": { "enabled": false }

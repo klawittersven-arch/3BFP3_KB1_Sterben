@@ -1,0 +1,39 @@
+/* Gemeinsame Daten für Handy und Beamer (Einstieg „In welcher Reihenfolge?“). */
+export const BILDER = [1, 2, 3, 4, 5];
+export const PLATZ_NAMEN = ['Zuerst', '2.', '3.', '4.', 'Am Ende'];
+export const BILD_TEXT = {   // Alternativtexte (keine Phasennamen – sonst wäre die Lösung verraten)
+  1: 'Bild 1: Der alte Mann streckt dem Tod bittend die Hand entgegen.',
+  2: 'Bild 2: Der alte Mann sitzt ruhig, die Hände gefaltet, und lächelt still.',
+  3: 'Bild 3: Der alte Mann droht dem Tod mit der Faust.',
+  4: 'Bild 4: Der alte Mann sitzt zusammengesunken und hält die Hand vor das Gesicht.',
+  5: 'Bild 5: Der alte Mann wendet sich ab und hebt abwehrend die Hand.',
+};
+export const bildUrl = (n) => `/einstieg/img/bild${n}.jpg`;
+
+export function el(tag, klasse, text) {
+  const e = document.createElement(tag);
+  if (klasse) e.className = klasse;
+  if (text !== undefined && text !== null) e.textContent = text;
+  return e;
+}
+
+export function bildKachel(n, klein) {
+  const k = el('div', 'e-kachel' + (klein ? ' klein' : ''));
+  const img = el('img');
+  img.src = bildUrl(n);
+  img.alt = BILD_TEXT[n];
+  img.draggable = false;
+  k.append(img, el('span', 'e-nummer', String(n)));
+  return k;
+}
+
+/** GET (ohne daten) oder POST (mit daten); zusatz = weitere Suchparameter, z. B. { name }. */
+export async function api(pfad, klasse, daten, zusatz) {
+  const such = new URLSearchParams({ klasse, ...(zusatz || {}) });
+  const url = `/api/einstieg/${pfad}?${such}`;
+  const optionen = daten ? { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(daten) } : {};
+  const r = await fetch(url, { cache: 'no-store', ...optionen });
+  let j = null;
+  try { j = await r.json(); } catch (e) { /* keine JSON-Antwort */ }
+  return { ok: r.ok, status: r.status, daten: j || {} };
+}
