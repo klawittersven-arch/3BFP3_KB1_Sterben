@@ -178,7 +178,7 @@ Reihenfolge nach Kübler-Ross: **N – W – V – D – Z** (intern 5 – 3 –
 
 **Handy:** Vorname (Anfangsbuchstabe des Nachnamens nur, wenn der Vorname in der Klasse schon vergeben ist) und Klasse →
 Bilder in der eigenen Reihenfolge antippen → nach dem 5. Bild **automatisch abgeschickt** (kein Knopf, den man vergessen kann;
-„Noch einmal senden“ erscheint nur bei einem Verbindungsfehler) → „Warum? Erklären Sie es Ihrem Nachbarn“ → ändern möglich, solange gesammelt wird.
+„Noch einmal senden“ erscheint nur bei einem Verbindungsfehler) → „Warum? Erklären Sie es Ihrem Nachbarn“ (dazu die eigenen Bilder groß untereinander, mit „Zuerst“ … „Am Ende“ – zum Durchscrollen beim Erklären) → ändern möglich, solange gesammelt wird.
 Kein Richtig/Falsch. Nach der Auflösung zeigt das Handy die Reihenfolge nach Kübler-Ross neben der eigenen und fragt „Muss es immer so ablaufen?“.
 
 **Beamer:** 1. Sammeln: QR-Code, wer abgegeben hat (Reihenfolgen verdeckt). 2. **📊 Ergebnis zeigen** (Abgabe gesperrt): je Platz
