@@ -48,13 +48,14 @@
     <section id="sortieren" hidden>
       <h1>Was fühlt der Mann zuerst?</h1>
       <p class="e-auftrag">Ein Mensch erfährt: <strong>Er stirbt bald.</strong> In welcher Reihenfolge erlebt er diese Gefühle?<br>
-        <strong>Tippen Sie die Bilder in Ihrer Reihenfolge an.</strong></p>
+        <strong>Tippen Sie die Bilder in Ihrer Reihenfolge an.</strong> Nach dem 5. Bild wird automatisch abgeschickt.</p>
       <ol id="plaetze" class="e-plaetze"></ol>
       <div id="bilder" class="e-bilder"></div>
+      <p id="sende-status" class="e-status" role="status" hidden>⏳ Wird abgeschickt …</p>
       <p id="sortier-fehler" class="e-fehler" role="alert"></p>
       <div class="e-reihe">
         <button type="button" id="von-vorn" class="leise">↺ Von vorn</button>
-        <button type="button" id="abschicken" disabled>Abschicken ✓</button>
+        <button type="button" id="abschicken" hidden>Noch einmal senden</button>
       </div>
     </section>
 

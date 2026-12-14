@@ -15,6 +15,7 @@
 .e-konflikt p { margin: 0 0 0.6rem; }
 .e-fehler { color: var(--schlecht); font-weight: 600; min-height: 1.2em; margin: 0.3rem 0; }
 .e-auftrag { margin: 0 0 0.8rem; }
+.e-status { font-weight: 700; color: var(--gedimmt); margin: 0.3rem 0; }
 .e-gross { font-size: 1.15rem; }
 .e-leise { color: var(--gedimmt); }
 

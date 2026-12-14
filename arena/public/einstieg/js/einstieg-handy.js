@@ -1,6 +1,6 @@
 /* Einstieg „In welcher Reihenfolge?“ – Handy.
  * Vorname (+ Anfangsbuchstabe nur, wenn der Vorname in der Klasse schon vergeben ist) und Klasse → die fünf Fabel-Bilder
- * in eine Reihenfolge tippen → abschicken (ändern, solange gesammelt wird) → nach der Auflösung am Beamer:
+ * in eine Reihenfolge tippen → nach dem 5. Bild automatisch abschicken (ändern, solange gesammelt wird) → nach der Auflösung am Beamer:
  * Reihenfolge nach Kübler-Ross neben der eigenen. Kein Richtig/Falsch – es geht ums Nachdenken. */
 import { BILDER, PLATZ_NAMEN, el, bildKachel, api } from './gemeinsam.js';
 
@@ -16,6 +16,7 @@ let stand = null;                // letzter Stand vom Server
 let bearbeiten = false;          // „Reihenfolge ändern“ gedrückt
 let gewaehlteKlasse = testKlasse ? 'test' : null;
 let bestaetigen = false;
+let sendet = false;              // Abgabe läuft – keine weiteren Eingaben
 
 function ladeZustand() {
   try {
@@ -105,7 +106,7 @@ function zeichneSortieren() {
       const k = bildKachel(auswahl[i], true);
       li.append(k);
       li.title = 'Antippen zum Entfernen';
-      li.onclick = () => { auswahl.splice(i, 1); zeichneSortieren(); };
+      li.onclick = () => { if (sendet) return; auswahl.splice(i, 1); zeichneSortieren(); };
     } else li.append(el('span', 'e-platz-leer', i === auswahl.length ? '?' : ''));
     plaetze.append(li);
   });
@@ -116,39 +117,52 @@ function zeichneSortieren() {
     const pos = auswahl.indexOf(n);
     if (pos >= 0) { k.classList.add('benutzt'); k.append(el('span', 'e-benutzt', PLATZ_NAMEN[pos])); }
     k.onclick = () => {
+      if (sendet) return;
       if (pos >= 0) auswahl.splice(pos, 1);
       else if (auswahl.length < 5) auswahl.push(n);
       zeichneSortieren();
+      if (auswahl.length === 5) abschicken();   // kein Knopf nötig – das vergessen die SuS sonst
     };
     bilder.append(k);
   }
-  $('abschicken').disabled = auswahl.length !== 5;
+  $('abschicken').hidden = true;
   $('sortier-fehler').textContent = '';
 }
 
-$('von-vorn').onclick = () => { auswahl = []; zeichneSortieren(); };
-$('abschicken').onclick = async () => {
-  if (auswahl.length !== 5) return;
-  $('abschicken').disabled = true;
+$('von-vorn').onclick = () => { if (sendet) return; auswahl = []; zeichneSortieren(); };
+$('abschicken').onclick = () => abschicken();
+
+async function abschicken() {
+  if (auswahl.length !== 5 || sendet) return;
+  sendet = true;
+  $('sende-status').hidden = false;
+  $('abschicken').hidden = true;
+  $('sortier-fehler').textContent = '';
+  const fehlgeschlagen = (text) => {
+    $('sortier-fehler').textContent = text;
+    $('abschicken').hidden = false;     // nur bei Fehler: „Noch einmal senden“
+  };
   try {
     const r = await api('abgabe', zustand.klasse, { name: zustand.name, geraet: zustand.geraet, reihenfolge: auswahl });
     if (!r.ok) {
       const f = r.daten.fehler;
       if (f === 'unbekannt' || f === 'geraet') { abmelden(); return; }
       if (f === 'gesperrt') { neuerStand(r.daten); return; }
-      $('sortier-fehler').textContent = 'Das hat nicht geklappt. Bitte noch einmal versuchen.';
-      $('abschicken').disabled = false;
+      fehlgeschlagen('Das hat nicht geklappt. Bitte noch einmal senden.');
       return;
     }
     bearbeiten = false;
     neuerStand(r.daten);
   } catch (e) {
-    $('sortier-fehler').textContent = 'Keine Verbindung. Bitte noch einmal versuchen.';
-    $('abschicken').disabled = false;
+    fehlgeschlagen('Keine Verbindung. Bitte noch einmal senden.');
+  } finally {
+    sendet = false;
+    $('sende-status').hidden = true;
   }
-};
+}
 
-$('aendern').onclick = () => { bearbeiten = true; auswahl = (stand && stand.meine) ? stand.meine.slice() : []; sortierenZeigen(); };
+// Neu antippen (leer beginnen): Nach dem 5. Bild wird die neue Reihenfolge automatisch abgeschickt; bis dahin gilt die alte.
+$('aendern').onclick = () => { bearbeiten = true; auswahl = []; sortierenZeigen(); };
 
 function reiheZeichnen(ziel, reihe) {
   ziel.replaceChildren();
