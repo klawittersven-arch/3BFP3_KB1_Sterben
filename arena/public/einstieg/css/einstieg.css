@@ -15,6 +15,7 @@
 .e-konflikt p { margin: 0 0 0.6rem; }
 .e-fehler { color: var(--schlecht); font-weight: 600; min-height: 1.2em; margin: 0.3rem 0; }
 .e-auftrag { margin: 0 0 0.8rem; }
+.e-status { font-weight: 700; color: var(--gedimmt); margin: 0.3rem 0; }
 .e-gross { font-size: 1.15rem; }
 .e-leise { color: var(--gedimmt); }
 
@@ -31,14 +32,14 @@
 .e-plaetze { list-style: none; padding: 0; margin: 0 0 0.9rem; display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.35rem; }
 .e-platz { display: flex; flex-direction: column; gap: 0.2rem; align-items: stretch; }
 .e-platz-name { font-size: 0.75rem; font-weight: 700; text-align: center; color: var(--gedimmt); line-height: 1.1; }
-.e-platz-leer { display: flex; align-items: center; justify-content: center; aspect-ratio: 720 / 458; border: 2px dashed var(--rand); border-radius: 10px; color: var(--akzent); font-weight: 800; }
+.e-platz-leer { display: flex; align-items: center; justify-content: center; aspect-ratio: 1 / 1; border: 2px dashed var(--rand); border-radius: 10px; color: var(--akzent); font-weight: 800; }
 .e-bilder { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; margin-bottom: 0.8rem; }
 .e-bilder .e-kachel:last-child:nth-child(odd) { grid-column: 1 / -1; width: calc(50% - 0.3rem); justify-self: center; }
 .e-reihe-bilder { display: flex; align-items: center; gap: 0.3rem; }
 .e-reihe-bilder .e-kachel { flex: 1; }
 .e-pfeil { color: var(--gedimmt); font-weight: 800; }
 .e-kr { display: grid; gap: 0.4rem; margin-bottom: 1rem; }
-.e-kr-zeile { display: grid; grid-template-columns: 34% 1fr; align-items: center; gap: 0.7rem; background: var(--flaeche); border-radius: 10px; padding: 0.35rem; box-shadow: var(--schatten); }
+.e-kr-zeile { display: grid; grid-template-columns: 26% 1fr; align-items: center; gap: 0.7rem; background: var(--flaeche); border-radius: 10px; padding: 0.35rem; box-shadow: var(--schatten); }
 .e-kr-name { font-weight: 700; }
 
 /* Beamer */
@@ -63,7 +64,7 @@ body.e-beamer { font-size: 1.35rem; }
 .e-spalten { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.9rem; }
 .e-spalte { background: var(--flaeche); border-radius: var(--radius); box-shadow: var(--schatten); padding: 0.6rem; display: flex; flex-direction: column; gap: 0.5rem; }
 .e-spalte-kopf { font-weight: 800; text-align: center; font-size: 1.4rem; }
-.e-zaehler { display: grid; grid-template-columns: 58% 1fr; gap: 0.4rem; align-items: center; }
+.e-zaehler { display: grid; grid-template-columns: 44% 1fr; gap: 0.4rem; align-items: center; }
 .e-balken { position: relative; height: 2.2rem; background: #edf1f5; border-radius: 8px; overflow: hidden; }
 .e-balken::before { content: ''; position: absolute; inset: 0 auto 0 0; width: calc(var(--anteil) * 100%); background: var(--akzent); opacity: 0.8; }
 .e-balken span { position: relative; padding-left: 0.5rem; line-height: 2.2rem; font-weight: 800; }

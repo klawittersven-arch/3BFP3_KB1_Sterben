@@ -170,11 +170,15 @@ Läuft im selben Cloudflare-Projekt **kb1-sterben** wie die Arena (eigenes Durab
 | Beamer 3BFP3/2 | https://kb1-sterben.klawittersven.workers.dev/einstieg/beamer?klasse=2 |
 | Testversion | Handy …/einstieg/?klasse=test · Beamer …/einstieg/beamer?klasse=test |
 
-**Bilder** (`arena/public/einstieg/img/`, Nummern wie auf den Folien): 1 bittet um Zeit · 2 ruhig, Hände gefaltet · 3 droht mit der Faust ·
-4 zusammengesunken, Hand vor dem Gesicht · 5 wendet sich ab. Reihenfolge nach Kübler-Ross: **5 – 3 – 1 – 4 – 2**.
+**Bilder** (`arena/public/einstieg/img/bild1.jpg` … `bild5.jpg`; am Handy und in den kleinen Vorschaubildern am Beamer nur der
+Ausschnitt mit dem alten Mann: `ausschnitt1.jpg` … `ausschnitt5.jpg`; angezeigt mit Buchstaben wie auf den Folien): V (bild1) bittet um Zeit ·
+Z (bild2) ruhig, Hände gefaltet · W (bild3) droht mit der Faust · D (bild4) zusammengesunken, Hand vor dem Gesicht · N (bild5) wendet sich ab.
+Reihenfolge nach Kübler-Ross: **N – W – V – D – Z** (intern 5 – 3 – 1 – 4 – 2). Die Buchstaben sind die Anfangsbuchstaben der Phasen
+(nicht DABDA, weil dort Buchstaben doppelt vorkommen).
 
 **Handy:** Vorname (Anfangsbuchstabe des Nachnamens nur, wenn der Vorname in der Klasse schon vergeben ist) und Klasse →
-Bilder in der eigenen Reihenfolge antippen → abschicken („Warum? Erklären Sie es Ihrem Nachbarn“) → ändern möglich, solange gesammelt wird.
+Bilder in der eigenen Reihenfolge antippen → nach dem 5. Bild **automatisch abgeschickt** (kein Knopf, den man vergessen kann;
+„Noch einmal senden“ erscheint nur bei einem Verbindungsfehler) → „Warum? Erklären Sie es Ihrem Nachbarn“ → ändern möglich, solange gesammelt wird.
 Kein Richtig/Falsch. Nach der Auflösung zeigt das Handy die Reihenfolge nach Kübler-Ross neben der eigenen und fragt „Muss es immer so ablaufen?“.
 
 **Beamer:** 1. Sammeln: QR-Code, wer abgegeben hat (Reihenfolgen verdeckt). 2. **📊 Ergebnis zeigen** (Abgabe gesperrt): je Platz
