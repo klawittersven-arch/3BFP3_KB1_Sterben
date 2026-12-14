@@ -10,7 +10,8 @@
 import { DurableObject } from 'cloudflare:workers';
 import { normalisiereName } from './arena.js';
 
-/* Bildnummern wie auf den Folien: 1 bittet um Zeit · 2 ruhig · 3 Wut · 4 traurig · 5 wehrt ab */
+/* Interne Bildnummern (angezeigt werden Buchstaben wie auf den Folien, siehe public/einstieg/js/gemeinsam.js):
+ * 1 = V bittet um Zeit · 2 = Z ruhig · 3 = W Wut · 4 = D traurig · 5 = N wehrt ab. Kübler-Ross: N – W – V – D – Z */
 export const KUEBLER_ROSS = [5, 3, 1, 4, 2];
 export const PHASEN = ['1. Nicht-Wahrhaben-Wollen', '2. Wut', '3. Verhandeln', '4. Depression', '5. Zustimmung'];
 const MAX_PERSONEN = 60;

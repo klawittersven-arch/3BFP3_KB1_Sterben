@@ -5,7 +5,7 @@
  *    (Impuls: Sind alle anderen falsch? Muss es immer so ablaufen?). Die Handys zeigen dann beide Reihenfolgen.
  * Namen antippen: entfernen. Menü: Vollbild, QR groß, Liste leeren, andere Klasse. */
 import { qrcode } from '/ab2/js/vendor/qrcode.mjs';
-import { PLATZ_NAMEN, el, bildKachel, api } from './gemeinsam.js';
+import { PLATZ_NAMEN, el, bildKachel, api, alsBuchstaben } from './gemeinsam.js';
 
 const parameter = new URLSearchParams(location.search);
 const klasse = parameter.get('klasse');
@@ -82,7 +82,7 @@ function namenListe(mitReihen) {
   const box = el('div', 'e-namen');
   const reihen = new Map((stand.reihenfolgen || []).map((r) => [r.name, r.reihenfolge]));
   for (const p of stand.personen) {
-    const chip = el('button', 'e-chip' + (p.fertig ? ' fertig' : ''), (p.fertig ? '✓ ' : '… ') + p.name + (mitReihen && reihen.get(p.name) ? '  ' + reihen.get(p.name).join('–') : ''));
+    const chip = el('button', 'e-chip' + (p.fertig ? ' fertig' : ''), (p.fertig ? '✓ ' : '… ') + p.name + (mitReihen && reihen.get(p.name) ? '   ' + alsBuchstaben(reihen.get(p.name)) : ''));
     chip.type = 'button';
     chip.title = 'Antippen: entfernen';
     chip.onclick = () => bestaetige(`„${p.name}“ entfernen?`, () => lehrer('entfernen', p.name));
