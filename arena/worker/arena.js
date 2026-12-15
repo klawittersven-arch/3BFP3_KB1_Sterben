@@ -11,10 +11,15 @@
  * Der Server rechnet das Spiel nicht selbst (wie KBS-Cannonhill): Er gibt den Takt vor (20/s) und verteilt die Eingaben;
  * jedes Handy einer Map rechnet die Partie bit-genau gleich und meldet das Ergebnis. Spielkern: KBS-Cannonhill (Dirk Plate).
  *
- * Übung: Nach der Zuordnung trifft jede Person einmal eine Zielscheibe (läuft nur auf dem Handy, ohne Server-Takt) –
- * erst danach („tutorial“) kommt sie in die Lobby. Ab 2 Wartenden: 15 s auf weitere warten (bei 4 nur noch 5 s).
+ * Warteraum (seit 15.12.2026): Nach der Überraschung tippt die Person auf „Los“ – das Handy meldet „tutorial“ und sie ist
+ * sofort in der Lobby. Während sie wartet, schießt sie auf dem Handy auf Zielscheiben (läuft nur dort, ohne Server-Takt).
+ * Startet eine Runde, holt der Server sie direkt aus der Zielscheibe ins Spiel. (Vorher kam man erst nach einem Treffer
+ * in die Lobby – in der 3BFP3/1 blieben so 8 von 11 in der Übung hängen.) Ab 2 Wartenden: 15 s auf weitere warten (bei 4 nur noch 5 s).
  * CPU: Wer 30 s allein in der Lobby wartet, spielt gegen einen einfachen Computergegner „CPU“
- * (gesteuert vom eigenen Handy, erscheint nicht in der Bestenliste).
+ * (gesteuert vom eigenen Handy, erscheint nicht in der Bestenliste). Kommt währenddessen jemand in die Lobby,
+ * wird die CPU-Runde abgebrochen (Nachricht „abbruch“) – dann spielen die beiden gegeneinander.
+ * Beamer „▶ Alle in die Arena“ (Nachricht „start“): alle Wartenden, wer gegen die CPU spielt und wer noch auf der
+ * Überraschungsseite ist, kommen sofort auf Maps (je höchstens 4); allein → gegen die CPU. Die Automatik bleibt.
  *
  * Testversion (klasse=test): eigene Arena mit Computergegnern („Bot …“). Eine Person reicht für eine Runde; die Maps werden
  * mit Bots auf 4 aufgefüllt. Die Bots steuert das Handy der ersten echten Person der Map („Lenker“, public/ab2/js/bots.js). */
@@ -296,6 +301,9 @@ export class ArenaRaum extends DurableObject {
         }
         break;
       }
+      case 'start':
+        this.starteAlle();
+        break;
       case 'leeren':
         for (const p of this.partien.values()) p.laeuft = false;
         this.partien.clear();
@@ -330,6 +338,14 @@ export class ArenaRaum extends DurableObject {
       for (const s of lobby) this.sendeZustand(s);
       this.standBald();
     }
+    // Jemand wartet, während eine andere Person gegen die CPU spielt → CPU-Runde abbrechen, damit die beiden sich treffen
+    if (!this.test && lobby.length >= 1) {
+      const cpuRunden = this.cpuPartien();
+      if (cpuRunden.length) {
+        for (const p of cpuRunden) this.brichCpuAb(p);
+        return;   // im nächsten Takt sind alle in der Lobby
+      }
+    }
     if (lobby.length < (this.test ? 1 : 2)) {
       if (this.countdownBis !== null) { this.countdownBis = null; for (const s of lobby) this.sendeZustand(s); }
       // 30 s allein → Runde gegen den einfachen Computergegner „CPU“
@@ -350,13 +366,61 @@ export class ArenaRaum extends DurableObject {
     }
     if (jetzt < this.countdownBis) return;
     this.countdownBis = null;
+    this.verteile(lobby);
+  }
+
+  /** Wartende gut gemischt auf Maps verteilen und starten (allein: Testversion mit Bots, sonst gegen die CPU). */
+  verteile(lobby) {
+    if (!lobby.length) return;
     // Gut mischen, damit nicht immer dieselben gegeneinander spielen
     const ids = lobby.map((s) => s.id);
     const zufall = crypto.getRandomValues(new Uint32Array(ids.length));
     for (let i = ids.length - 1; i > 0; i--) { const j = zufall[i] % (i + 1); [ids[i], ids[j]] = [ids[j], ids[i]]; }
-    const gruppen = this.test && ids.length === 1 ? [ids] : teileMaps(ids);
-    for (const gruppe of gruppen) this.startePartie(this.test ? this.mitBots(gruppe) : gruppe);
+    if (ids.length === 1) this.startePartie(this.test ? this.mitBots(ids) : [ids[0], this.freieCpu().id]);
+    else for (const gruppe of teileMaps(ids)) this.startePartie(this.test ? this.mitBots(gruppe) : gruppe);
     this.standBald();
+  }
+
+  /** Laufende CPU-Runden, in denen noch eine echte Person spielt (und die noch keinen Sieger haben) */
+  cpuPartien() {
+    return [...this.partien.values()].filter((p) => p.laeuft && p.cpu && !p.ergebnis && this.menschenAuf(p).length);
+  }
+
+  /** CPU-Runde abbrechen: die Person kommt zurück in die Lobby (zählt nicht als Niederlage). */
+  brichCpuAb(p) {
+    for (const s of this.menschenAuf(p)) sende(s.ws, { typ: 'abbruch', s: p.id });
+    this.beendePartie(p);
+  }
+
+  /** Beamer „▶ Alle in die Arena“: alle, die fertig sind, sofort auf Maps (laufende echte Runden laufen weiter). */
+  starteAlle() {
+    if (this.phase !== 'offen') return;
+    const jetzt = Date.now();
+    for (const s of this.spieler.values()) {
+      // noch auf der Überraschungsseite → gleich mitnehmen
+      if (s.ws && !s.bot && s.schloss && !s.tutorial) { s.tutorial = true; s.zustand = 'lobby'; s.partie = null; s.lobbySeit = jetzt; }
+    }
+    if (!this.test) for (const p of this.cpuPartien()) this.brichCpuAb(p);
+    this.countdownBis = null;
+    this.verteile(this.lobby());
+    this.speichernBald();
+    this.planeSchleife();
+  }
+
+  /** Für den Knopf am Beamer: wie viele kämen mit „Alle in die Arena“ sofort ins Spiel? */
+  bereitZahl() {
+    let n = 0;
+    for (const s of this.spieler.values()) {
+      if (!s.ws || s.bot || !s.schloss) continue;
+      if (s.zustand === 'lobby') n++;
+      else if (s.zustand === 'spiel' && this.istCpuRunde(s.partie)) n++;
+    }
+    return n;
+  }
+
+  istCpuRunde(partieId) {
+    const p = partieId && this.partien.get(partieId);
+    return !!(p && p.laeuft && p.cpu);
   }
 
   /* Ein freier Computergegner „CPU“ (wird bei Bedarf angelegt) */
@@ -576,8 +640,10 @@ export class ArenaRaum extends DurableObject {
         zu: s.zu ? { pos: s.zu.pos, gesamt: s.zu.reihe.length, herzen: s.zu.herzen, pause: s.zu.pauseBis > Date.now() } : null,
         zustand: s.zustand, verbunden: !!s.ws || !!s.bot, bot: !!s.bot, keineMedaille: !!s.keineMedaille,
         map: s.partie && this.partien.get(s.partie) ? this.partien.get(s.partie).name : null,
+        gegenCpu: s.zustand === 'spiel' && this.istCpuRunde(s.partie),
       })),
       maps: [...this.partien.values()].filter((p) => p.laeuft).length,
+      bereit: this.bereitZahl(),
       fehler: Object.entries(this.fehler).filter(([id]) => KARTE[id]).sort((a, b) => b[1] - a[1]).slice(0, 5)
         .map(([id, anzahl]) => ({ text: KARTE[id].text, phase: KARTE[id].phase, anzahl })),
     });

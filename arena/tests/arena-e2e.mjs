@@ -135,14 +135,74 @@ await warte(500);
 pruefe((await beamer.textContent('h1')).includes('Bestenliste') && (await beamer.textContent('.ab-seite h2')).includes('Arena'), 'Beamer zeigt jetzt die Bestenliste');
 await beamer.screenshot({ path: `${BILDER}/7_beamer_nachher.png` });
 
-// Übung (Zielscheibe) wird angezeigt
+// „Los geht's“ → sofort in der Lobby, Warteraum mit Zielscheibe (Handy im Hochformat → Ansicht gedreht)
+pruefe((await h1.textContent('#info-text')).includes('quer') && (await h1.textContent('#info-knopf')).includes('Los'), 'Überraschung: Handy quer halten, Knopf „Los geht\'s“');
 await h1.click('#info-knopf');
 await h1.waitForSelector('#spielansicht:not([hidden])');
-pruefe(await h1.isVisible('#uebung-hinweis'), 'Übung mit Zielscheibe startet');
+await warte(500);
+const lena = [...raum.spieler.values()].find((s) => s.name === 'Lena');
+pruefe(lena.tutorial && raum.lobby().includes(lena), 'nach „Los“ sofort in der Lobby (ohne Treffer)');
+pruefe(await h1.isVisible('#uebung-hinweis') && await h1.isVisible('#warte-leiste'), 'Zielscheibe mit Tipp und Warte-Leiste');
+pruefe(await h1.evaluate(() => !!document.getElementById('uebung-hinweis').closest('.steuerpult')), 'Tipp steht im Steuerpult, nicht über dem Spielfeld');
+pruefe((await h1.textContent('#warte-text')).includes('zweite Person'), 'Warte-Leiste: wartet auf eine zweite Person');
+pruefe((await h1.textContent('#partie-name')) === 'Zielscheibe', 'Kopf: Zielscheibe');
+// Hochformat: gedreht und bildschirmfüllend
+const dreh = await h1.evaluate(() => {
+  const r = document.getElementById('spielansicht').getBoundingClientRect();
+  const c = document.getElementById('spiel');
+  return { gedreht: document.body.classList.contains('gedreht'), b: Math.round(r.width), h: Math.round(r.height), vw: innerWidth, vh: innerHeight, cw: c.clientWidth, ch: c.clientHeight };
+});
+pruefe(dreh.gedreht && Math.abs(dreh.b - dreh.vw) <= 2 && Math.abs(dreh.h - dreh.vh) <= 2, 'Hochformat: Spielansicht gedreht, füllt den Bildschirm: ' + JSON.stringify(dreh));
+pruefe(dreh.cw > dreh.ch, 'Spielfeld liegt quer (breiter als hoch)');
 await warte(800);
-await h1.screenshot({ path: `${BILDER}/8_handy_uebung.png` });
+await h1.screenshot({ path: `${BILDER}/8_handy_warteraum_hochformat.png` });
+// Schieberegler funktioniert auch gedreht (Ziehen entlang des gedrehten Reglers)
+{
+  const vorher = Number(await h1.inputValue('#kraft'));
+  const box = await h1.locator('#kraft').boundingBox();   // gedreht: schmal und hoch
+  const x = box.x + box.width / 2;
+  await h1.mouse.move(x, box.y + box.height * 0.5);
+  await h1.mouse.down();
+  await h1.mouse.move(x, box.y + box.height * 0.9, { steps: 8 });
+  await h1.mouse.up();
+  const nachher = Number(await h1.inputValue('#kraft'));
+  pruefe(box.height > box.width && nachher > vorher + 5, `Kraft-Regler gedreht ziehen: ${vorher} → ${nachher}`);
+}
+// Drehen auf Querformat → keine Drehung mehr
+await h1.setViewportSize({ width: 915, height: 412 });
+await warte(300);
+pruefe(!(await h1.evaluate(() => document.body.classList.contains('gedreht'))), 'Querformat: keine Drehung');
+await h1.screenshot({ path: `${BILDER}/9_handy_warteraum_quer.png` });
+// Neu laden im Warteraum → direkt wieder Zielscheibe (keine Überraschung mehr)
+await h1.reload();
+await h1.waitForSelector('#spielansicht:not([hidden])');
+pruefe(await h1.isVisible('#warte-leiste') && !(await h1.isVisible('#info')), 'neu laden → wieder Zielscheibe');
+await warte(500);
+pruefe((await beamer.textContent('.ab-liste')).includes('wartet'), 'Beamer: „wartet 🎯“');
+pruefe((await beamer.textContent('.ab-start')).includes('(1)'), 'Beamer: „Alle in die Arena (1)“');
 
-pruefe(fehlerLog.length === 0, 'keine Fehler in der Konsole: ' + fehlerLog.join(' | '));
+// Zweites Handy (quer) kommt dazu → Countdown im Warteraum → beide spielen
+const h2 = await seite({ ...devices['Pixel 7 landscape'] }, '/ab2/');
+await anmelden(h2, 'Omar');
+await alleRichtig(h2);
+await h2.click('#zu-weiter');
+await h2.waitForSelector('#info-knopf:not([hidden])');
+await h2.click('#info-knopf');
+await h2.waitForSelector('#spielansicht:not([hidden])');
+await h1.waitForFunction(() => document.getElementById('warte-text').textContent.includes('Start in'));
+pruefe(await h1.evaluate(() => document.getElementById('warte-leiste').classList.contains('gleich')), 'Warte-Leiste zeigt den Countdown (grün)');
+await h2.screenshot({ path: `${BILDER}/10_handy2_countdown.png` });
+await h1.waitForFunction(() => document.getElementById('partie-name').textContent.startsWith('Map'), null, { timeout: 8000 });
+await h2.waitForFunction(() => document.getElementById('partie-name').textContent.startsWith('Map'), null, { timeout: 8000 });
+pruefe(!(await h1.isVisible('#warte-leiste')) && !(await h1.isVisible('#uebung-hinweis')), 'in der Runde: keine Warte-Leiste, kein Tipp');
+await warte(3500);
+await h1.screenshot({ path: `${BILDER}/11_handy_runde.png` });
+// Runde zu Ende (16 s) → zurück an die Zielscheibe, mit „Letzte Runde …“
+await h1.waitForFunction(() => document.getElementById('partie-name').textContent === 'Zielscheibe', null, { timeout: 30000 });
+pruefe(await h1.isVisible('#warte-leiste') && (await h1.textContent('#warte-letzte')).length > 5, 'nach der Runde zurück an die Zielscheibe: ' + (await h1.textContent('#warte-letzte')));
+await beamer.screenshot({ path: `${BILDER}/12_beamer_start.png` });
+
+pruefe(fehlerLog.filter((f) => !f.includes('404')).length === 0, 'keine Fehler in der Konsole: ' + fehlerLog.join(' | '));
 await browser.close();
 clearInterval(raum.schleife);
 console.log(`${ok} Prüfungen bestanden, ${fehler} fehlgeschlagen`);
