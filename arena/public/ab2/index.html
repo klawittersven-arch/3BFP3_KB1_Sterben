@@ -61,7 +61,7 @@
       <button id="test-neu" class="leise" type="button" hidden>🔄 Test von vorn (neue Anmeldung, Zuordnung von vorn)</button>
       <p class="tipp">Sobald zwei Personen warten, wird noch 15 Sekunden auf weitere gewartet (bis zu 4 Panzer je Map) – dann startet die Runde (60 Sekunden).
         Warten Sie 30 Sekunden allein, spielen Sie gegen den Computer (CPU).
-        Wer zerstört wird, kommt hierher zurück. Zum Spielen das Handy am besten <strong>quer</strong> halten.</p>
+        Beim Warten schießen Sie auf eine Zielscheibe. Zum Spielen das Handy <strong>quer</strong> halten.</p>
     </section>
 
     <section id="info" hidden>
@@ -75,7 +75,6 @@
   <div id="spielansicht" class="probe-raster" hidden>
     <div class="spielflaeche">
       <canvas id="spiel" width="384" height="216" aria-label="Spielfeld"></canvas>
-      <div id="uebung-hinweis" class="uebung-hinweis" hidden></div>
       <div id="spiel-hinweis" class="ende-anzeige" hidden>
         <div id="hinweis-bild" class="pokal" aria-hidden="true"></div>
         <p id="hinweis-titel"></p>
@@ -84,6 +83,11 @@
       </div>
     </div>
     <aside class="steuerpult">
+      <!-- Warteraum: Stand der Lobby, solange man auf die Zielscheibe schießt (nicht über dem Spielfeld, damit nichts verdeckt wird) -->
+      <div id="warte-leiste" class="warte-leiste" role="status" hidden>
+        <small id="warte-letzte"></small>
+        <strong id="warte-text"></strong>
+      </div>
       <div class="spielkopf">
         <strong id="partie-name"></strong>
         <span id="meine-farbe" class="meine-farbe"></span>
@@ -109,6 +113,8 @@
           <button class="leise rund" data-schritt="kraft" data-wert="1" aria-label="mehr Kraft">+</button>
         </div>
       </div>
+      <div id="uebung-hinweis" class="uebung-hinweis" hidden></div>
+      <button id="test-neu-spiel" class="leise klein" type="button" hidden>🔄 Test von vorn</button>
     </aside>
   </div>
   <dialog id="iphone-hilfe">

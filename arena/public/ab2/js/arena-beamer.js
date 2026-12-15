@@ -97,7 +97,7 @@ function verraten() {
 }
 
 function status(s) {
-  if (s.schloss && !s.bot && !s.tutorial && s.verbunden) return '🎯 Übung';
+  if (s.schloss && !s.bot && !s.tutorial && s.verbunden) return '🎉 liest Überraschung';
   if (s.bot) return s.zustand === 'spiel' ? `🤖 ${s.map || 'Map'}` : '🤖 Lobby';
   if (!s.verbunden) return 'offline';
   if (!s.schloss) {
@@ -105,8 +105,8 @@ function status(s) {
     if (s.zu.pause) return '⏸ Pause (keine Herzen)';
     return `📝 ${s.zu.pos}/${s.zu.gesamt} ${'❤️'.repeat(Math.max(0, s.zu.herzen))}`;
   }
-  if (s.zustand === 'spiel') return `🎮 ${s.map || 'Map'}`;
-  return '⏳ Lobby';
+  if (s.zustand === 'spiel') return s.gegenCpu ? '🤖 gegen CPU' : `🎮 ${s.map || 'Map'}`;
+  return '⏳ wartet 🎯';
 }
 
 // --- Zeichnen ------------------------------------------------------------------------
@@ -163,6 +163,15 @@ function seitenleiste() {
   if (stand && stand.phase !== 'beendet') cd.dataset.lobby = String(inLobby);
 
   const knoepfe = el('div', 'ab-knoepfe');
+  // Startschuss: alle, die fertig sind, sofort gemeinsam ins Spiel (die Automatik bleibt)
+  if (verraten() && stand.phase !== 'beendet') {
+    const bereit = stand.bereit || 0;
+    const start = el('button', 'ab-start', `▶ Alle in die Arena (${bereit})`);
+    start.title = 'Alle, die gerade warten, gegen die CPU spielen oder die Überraschung lesen, kommen sofort auf Maps (je höchstens 4).';
+    start.disabled = bereit === 0;
+    start.onclick = () => sende({ typ: 'start' });
+    knoepfe.append(start);
+  }
   if (!stand || stand.phase !== 'beendet') {
     const ende = el('button', null, verraten() ? '🏁 Spiel beenden' : '🏁 Beenden');
     ende.onclick = () => sende({ typ: 'beenden' });

@@ -181,9 +181,10 @@ export class Zeichner {
 
   /** Auflösung an die angezeigte Größe anpassen (scharfe Schrift auch auf dem Beamer). */
   passeGroesseAn() {
-    const rect = this.canvas.getBoundingClientRect();
+    // clientWidth statt getBoundingClientRect: bei gedrehter Ansicht (Hochformat, um 90° gedreht) zählt die eigene Breite
+    const breite = this.canvas.clientWidth || this.canvas.getBoundingClientRect().width;
     const dpr = window.devicePixelRatio || 1;
-    const massstab = Math.max(1, Math.min(8, Math.ceil(((rect.width || BREITE) * dpr) / BREITE)));
+    const massstab = Math.max(1, Math.min(8, Math.ceil(((breite || BREITE) * dpr) / BREITE)));
     if (this.canvas.width !== BREITE * massstab) {
       this.canvas.width = BREITE * massstab;
       this.canvas.height = HOEHE * massstab;

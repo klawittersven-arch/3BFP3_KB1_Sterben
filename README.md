@@ -139,12 +139,27 @@ Für die Schnellen (freiwillig). Läuft **nicht** bei GitHub Pages, sondern als 
    2 Herzen; sind beide weg: 15 Sekunden Pause, dann von vorn in neuer Reihenfolge. Der Server prüft jede Antwort.
    Sätze, Erklärungen und Tipps: `arena/public/ab2/js/karten.js`.
 3. **Überraschung:** Bis hierher sehen AB, Folie, Handy („Handy-Übung“) und Beamer („Sterbephasen zuordnen“) aus wie eine
-   normale Übung. Danach: „Überraschung! Die Übung ist noch nicht zu Ende …“ → Übung mit Zielscheibe → Lobby →
-   Runden im Artillerie-Spiel (60 s, nur Raketen, kein Wind). Wer 30 s allein wartet, spielt gegen „CPU“. Das Spiel heißt jetzt „Arena“.
+   normale Übung. Danach: „Überraschung! Die Übung ist noch nicht zu Ende … Halten Sie Ihr Handy quer“ → **„Los geht's 🎯“** →
+   Runden im Artillerie-Spiel (60 s, nur Raketen, kein Wind). Das Spiel heißt jetzt „Arena“.
+4. **Warteraum mit Zielscheibe (seit 15.12.2026):** Nach „Los geht's“ ist man **sofort in der Lobby** und schießt auf
+   Zielscheiben, bis eine Runde startet (dann geht es direkt ins Spiel) – auch nach jeder Runde. Oben im Steuerpult steht,
+   was passiert („⏳ Warten auf eine zweite Person …“, grün „▶ Start in 12 s · 3 Personen“), unten der Tipp zum letzten Schuss
+   („Etwas zu kurz – ein bisschen mehr Kraft“). Nach einem Treffer kommt eine neue Zielscheibe; zerstört man den eigenen Panzer,
+   ebenfalls. (Vorher musste man erst treffen, um in die Lobby zu kommen: In der 3BFP3/1 blieben so am 15.12.2026 8 von 11
+   in der Übung hängen – nur eine echte Runde kam zustande. Der Tipp stand außerdem über dem Spielfeld und verdeckte im
+   Hochformat Panzer und Flugbahn.)
+5. **Ab 2 Wartenden** 15 s auf weitere warten (bei 4: 5 s), dann Maps mit höchstens 4 Panzern. Wer 30 s allein wartet,
+   spielt gegen „CPU“ – **kommt währenddessen jemand dazu, wird die CPU-Runde abgebrochen** und die beiden spielen gegeneinander.
+6. **Hochformat:** Die Spielansicht wird um 90° gedreht angezeigt (steht dann quer – Handy nach links kippen). Das klappt
+   auch auf dem iPhone und mit Drehsperre. Dreht der Browser mit, gilt das normale Querformat. Android (Chrome) dreht im
+   Vollbild selbst ins Querformat; das iPhone erlaubt Webseiten weder Vollbild noch festes Querformat.
 
 **Beamer:** zuerst Stand der Zuordnung je Name (z. B. 📝 5/7 ❤️, ⏸ Pause) und „Häufige Fehler“, sobald die oder der Erste
-fertig ist die Bestenliste nach Siegen (🏆 Platz 1, 🥇🥈🥉 Platz 2–4, 👍 Platz 5). Namen antippen: ⛔ keine Medaille oder
-entfernen. „🏁 Spiel beenden“ → Siegerehrung. Menü: Vollbild, QR groß, Liste leeren, andere Klasse. Kein Kennwort.
+fertig ist die Bestenliste nach Siegen (🏆 Platz 1, 🥇🥈🥉 Platz 2–4, 👍 Platz 5). Status je Name: 🎉 liest Überraschung ·
+⏳ wartet 🎯 (an der Zielscheibe) · 🎮 Map 2 · 🤖 gegen CPU · offline. Namen antippen: ⛔ keine Medaille oder entfernen.
+**„▶ Alle in die Arena (n)“**: alle, die warten, gegen die CPU spielen oder noch die Überraschung lesen, kommen sofort
+gemeinsam auf Maps (je höchstens 4; allein → gegen die CPU) – z. B. ein paar Minuten vor Stundenende. Laufende Runden laufen
+weiter, die Automatik bleibt. „🏁 Spiel beenden“ → Siegerehrung. Menü: Vollbild, QR groß, Liste leeren, andere Klasse. Kein Kennwort.
 
 **Datenschutz:** gespeichert werden nur Vorname, Stand der Zuordnung, Siege und die Zahl falscher Antworten je Satz –
 nach 16 Stunden wird alles gelöscht. Keine Protokolle bei Cloudflare.

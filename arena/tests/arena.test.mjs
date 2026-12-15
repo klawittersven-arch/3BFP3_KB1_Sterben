@@ -313,7 +313,54 @@ pruefe(solo.runden.size === 1 && solo.netz, 'Nora spielt');
 const spielNachricht = solo.client.inbox.find((n) => n.typ === 'spiel');
 pruefe(spielNachricht && spielNachricht.stufe === 'leicht' && spielNachricht.lenker === solo.nr && spielNachricht.bots.includes(cpu.nr), 'CPU: leicht, Handy steuert');
 pruefe(!tafel.letzterStand().spieler.some((x) => x.name === 'CPU'), 'CPU nicht in der Bestenliste');
+await warte(300);
+pruefe(tafel.letzterStand().spieler.find((x) => x.id === solo.id)?.gegenCpu === true, 'Beamer sieht „gegen CPU“');
+
+// Kommt jemand in die Lobby, während Nora gegen die CPU spielt → CPU-Runde abbrechen, die beiden spielen gegeneinander
+A.ZEITEN.sammelnMs = 3000;
+const neu = bot('Ute', '');
+loese(neu);
+const takt4 = setInterval(() => neu.schritt(performance.now()), 16);
+neu.client.sende({ typ: 'tutorial' });
+await warte(300);
+pruefe(!cpuMap.laeuft && solo.client.inbox.some((n) => n.typ === 'abbruch' && n.s === cpuMap.id), 'CPU-Runde abgebrochen, Handy bekommt „abbruch“');
+pruefe(solo.zustand.zustand === 'lobby' && raum.lobby().length === 2 && raum.countdownBis !== null, 'beide in der Lobby, Countdown läuft');
+pruefe(raum.spieler.get(solo.id).siege === 0 && raum.spieler.get(cpu.id).siege === 0, 'Abbruch zählt für niemanden als Sieg');
+await warte(3500);
+const gemeinsam = [...raum.partien.values()].find((p) => p.laeuft && p.mitglieder.includes(solo.id));
+pruefe(gemeinsam && gemeinsam.mitglieder.includes(neu.id) && !gemeinsam.cpu, 'Nora und Ute spielen gegeneinander (ohne CPU)');
 clearInterval(takt3);
+clearInterval(takt4);
+
+// Beamer „▶ Alle in die Arena“: Wartende, CPU-Spielende und wer noch die Überraschung liest – sofort, ohne Countdown
+tafel.sende({ typ: 'leeren' });
+A.ZEITEN.sammelnMs = 15000;
+A.ZEITEN.cpuWartenMs = 30000;
+const ganz = [bot('Vera', ''), bot('Will', ''), bot('Xenia', ''), bot('Yusuf', ''), bot('Zeki', '')];
+for (const b of ganz) loese(b);
+for (const b of ganz.slice(0, 3)) b.client.sende({ typ: 'tutorial' });   // 3 warten, 2 lesen noch die Überraschung
+const zuordnungNochNicht = bot('Ömer', '');                                // noch bei der Zuordnung → bleibt draußen
+await warte(400);
+const st2 = tafel.letzterStand();
+pruefe(st2.bereit === 5, 'Beamer: 5 bereit (3 warten, 2 lesen die Überraschung): ' + st2.bereit);
+pruefe(raum.countdownBis !== null && raum.partien.size === 0, 'vorher: Countdown läuft, noch keine Map');
+tafel.sende({ typ: 'start' });
+const maps3 = [...raum.partien.values()].filter((p) => p.laeuft);
+pruefe(maps3.length === 2 && maps3.map((p) => p.mitglieder.length).sort().join() === '2,3', 'Start → sofort 2 Maps (3 + 2): ' + maps3.map((p) => p.mitglieder.length));
+pruefe(ganz.every((b) => maps3.some((p) => p.mitglieder.includes(b.id))) && ganz.every((b) => b.zustand.tutorial && b.zustand.zustand === 'spiel'), 'alle 5 spielen, auch die von der Überraschungsseite');
+pruefe(!maps3.some((p) => p.mitglieder.includes(zuordnungNochNicht.id)) && raum.countdownBis === null, 'wer noch zuordnet, bleibt draußen; kein Countdown mehr');
+// allein → sofort gegen die CPU
+tafel.sende({ typ: 'leeren' });
+const allein = bot('Anja', '');
+loese(allein);
+allein.client.sende({ typ: 'tutorial' });
+tafel.sende({ typ: 'start' });
+const soloMap = [...raum.partien.values()].find((p) => p.laeuft && p.mitglieder.includes(allein.id));
+pruefe(soloMap && soloMap.cpu && soloMap.mitglieder.length === 2, 'Start mit nur 1 Person → sofort gegen die CPU');
+// nach „Spiel beenden“ startet der Knopf nichts
+tafel.sende({ typ: 'beenden' });
+tafel.sende({ typ: 'start' });
+pruefe(raum.partien.size === 0, 'nach „Spiel beenden“ startet „Alle in die Arena“ nichts');
 
 clearInterval(takt);
 clearInterval(takt2);

@@ -6,21 +6,76 @@ body.verdeckt .urheber-handy { display: none; }
 #info-text { white-space: pre-line; }
 #info-knopf { width: 100%; font-size: 1.2rem; padding: 0.85rem; margin-top: 0.5rem; }
 .spielflaeche { position: relative; }
+/* Tipp zur Zielscheibe: im Steuerpult, nicht über dem Spielfeld (dort verdeckte er im Hochformat Panzer und Flugbahn) */
 .uebung-hinweis {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  background: rgb(0 0 0 / 70%);
+  background: #2c3b4b;
+  border-left: 4px solid #ff922b;
+  border-radius: 6px;
   color: #fff;
-  font-size: 0.95rem;
+  font-size: 0.9rem;
   font-weight: 600;
   line-height: 1.3;
-  padding: 0.35rem 0.6rem;
-  text-align: center;
-  pointer-events: none;
-  z-index: 2;
+  padding: 0.35rem 0.55rem;
 }
+/* Warteraum: Stand der Lobby oben im Steuerpult */
+.warte-leiste {
+  display: grid;
+  gap: 0.15rem;
+  background: #10181f;
+  border-radius: 6px;
+  padding: 0.35rem 0.55rem;
+  line-height: 1.25;
+}
+.warte-leiste small { color: #9fb0c2; font-size: 0.75rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* An der Zielscheibe: Salve/Energie und Kopfzeile ausblenden (Salve zeigt der orange Balken unter dem Spielfeld),
+   damit Warte-Leiste, Regler und Tipp auch auf kleinen Handys ohne Scrollen passen. Vollbild-Knopf bleibt, wenn nötig. */
+body.uebt .feuer-zeile,
+body.uebt #partie-name,
+body.uebt #meine-farbe { display: none; }
+body.uebt .spielkopf:not(:has([data-vollbild]:not([hidden]))) { display: none; }
+.warte-leiste small:empty { display: none; }
+.warte-leiste strong { font-size: 0.9rem; }
+.warte-leiste.gleich { background: #2b8a3e; }
+.warte-leiste.gleich small { color: #e6fcf5; }
+#test-neu-spiel { margin-top: auto; }
+
+/* Hochformat im Spiel: Spielansicht um 90° gedreht – sie steht dann quer, auch auf dem iPhone und mit Drehsperre.
+   Die Oberkante liegt rechts: Handy nach links kippen. Dreht der Browser mit, gilt wieder das normale Querformat. */
+body.gedreht #spielansicht {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vh;
+  width: 100dvh;
+  height: 100vw;
+  transform-origin: 0 0;
+  transform: translateX(100vw) rotate(90deg);
+  grid-template-columns: minmax(0, 1fr) clamp(12rem, 32vh, 21rem);
+  grid-template-columns: minmax(0, 1fr) clamp(12rem, 32dvh, 21rem);
+  grid-template-rows: none;
+}
+body.gedreht #spiel {
+  height: 100%;
+  aspect-ratio: auto;
+}
+/* wenig Höhe wie beim Handy quer (die Regeln aus „max-height: 520px“ in stil.css) */
+body.gedreht .steuerpult { gap: 0.45rem; padding-top: 0.5rem; }
+body.gedreht .regler-kopf { font-size: 0.8rem; }
+body.gedreht .salve-anzeige small,
+body.gedreht .energie small { font-size: 0.7rem; }
+body.gedreht .energie span { font-size: 1.1rem; }
+body.gedreht button.rund { width: 2.2rem; height: 2.2rem; }
+body.gedreht .regler-zeile input[type='range'] { height: 1.6rem; }
+@media (max-height: 520px) {
+  .uebung-hinweis, .warte-leiste strong { font-size: 0.8rem; }
+}
+/* sehr kleine Handys quer (mit Adressleiste): noch etwas enger */
+@media (max-height: 330px) {
+  .steuerpult { gap: 0.3rem; padding-top: 0.35rem; padding-bottom: 0.35rem; }
+  button.rund { width: 2rem; height: 2rem; }
+  .uebung-hinweis { font-size: 0.75rem; line-height: 1.2; }
+}
+body.gedreht .uebung-hinweis, body.gedreht .warte-leiste strong { font-size: 0.8rem; }
 
 .test-hinweis {
   background: #fff4d6;
@@ -199,6 +254,8 @@ body.arena-beamer {
 .ab-knoepfe { display: grid; gap: 0.5rem; }
 .ab-knoepfe button { font-size: 1.05rem; padding: 0.7rem; }
 .ab-knoepfe button.leise { background: #2c3e50; color: #e9eef3; border: 1px solid #3d5266; }
+.ab-knoepfe button.ab-start { background: #2b8a3e; color: #fff; font-weight: 800; }
+.ab-knoepfe button.ab-start:disabled { opacity: 0.45; }
 .ab-haupt h1 {
   font-size: 2.3rem;
   margin: 0.2rem 0 0.9rem;

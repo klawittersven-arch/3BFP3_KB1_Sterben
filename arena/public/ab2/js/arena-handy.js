@@ -1,6 +1,9 @@
 // KB I (3BFP3) · Handy-Übung „Sterbephasen zuordnen“ mit Arena · Anmeldung (Vorname + Klasse), Zuordnung (7 Sätze, 2 Herzen),
-// dann als Überraschung das Artillerie-Spiel: Übung, Lobby und Runden (übernommen aus der Krisen-Arena, 3BFP2_ETH_Krise).
+// dann als Überraschung das Artillerie-Spiel: Warteraum mit Zielscheibe, Runden (übernommen aus der Krisen-Arena, 3BFP2_ETH_Krise).
 // Spielkern aus KBS-Cannonhill (nach „Cannonhill“ von Dirk Plate); vereinfacht: nur Raketen, kein Wind, kein Wetter, 60 s.
+// Warteraum (seit 15.12.2026): Nach „Los“ ist man sofort in der Lobby und schießt auf Zielscheiben, bis eine Runde startet;
+// nach jeder Runde geht es dorthin zurück. Im Hochformat wird die Spielansicht um 90° gedreht (Klasse „gedreht“) –
+// so steht sie quer, auch auf dem iPhone und mit Drehsperre.
 
 import { verbinde, neueId, speicher } from './verbindung.js';
 import { NetzSpiel } from './spiel/netzspiel.js';
@@ -49,6 +52,7 @@ const z = {
   eingabeGeplant: false,
   countdownZiel: null,
   cpuZiel: null,
+  treffer: 0,            // Treffer auf Zielscheiben im Warteraum
 };
 const bilderLaden = ladeBilder().catch(() => null);
 
@@ -65,6 +69,7 @@ function start() {
     $('klassenwahl').hidden = true;
     $('klassen-titel').hidden = true;
     $('test-neu').hidden = false;
+    $('test-neu-spiel').hidden = false;
   }
   $('feld-vorname').value = z.vorname;
   $('feld-initial').value = z.initial;
@@ -194,6 +199,9 @@ function verarbeite(n) {
     case 'ergebnis':
       if (z.netz && n.s === z.netz.id) z.ergebnis = n;
       return;
+    case 'abbruch':   // CPU-Runde abgebrochen: jemand ist in die Lobby gekommen
+      if (z.netz && !z.netz.lokal && n.s === z.netz.id) z.netz.abgebrochen = true;
+      return;
     case 'lenker':   // dieses Handy steuert jetzt die Computergegner (Testversion bzw. CPU)
       if (z.netz && n.s === z.netz.id && n.nr === z.nr && !z.botLenker) starteBots(z.netz.info);
       return;
@@ -235,7 +243,7 @@ function zeigePhase() {
   if (z.warteAufWeiter) return zeige('schloss');   // erst die letzte Erklärung lesen, dann „Weiter“
   enthuelle();
   if (!i.tutorial) {
-    // Erst die Übung (Zielscheibe treffen), dann die Lobby
+    // Erst die Überraschung; „Los“ bringt in den Warteraum (die Bestätigung vom Server kommt gleich)
     if (z.netz?.lokal) return zeige('spiel');
     return zeigeUeberraschung();
   }
@@ -247,39 +255,55 @@ function zeigePhase() {
     return info('🏁', 'Das Spiel ist beendet', i.siege ? `Sie haben ${siege}. Schauen Sie auf den Beamer.` : 'Schauen Sie auf den Beamer – wer hat gewonnen?');
   }
   if (i.zustand === 'spiel') {
-    if (z.netz && z.netz.id === i.partie) return zeige('spiel');
+    if (z.netz && !z.netz.lokal && z.netz.id === i.partie) return zeige('spiel');
+    if (z.netz?.lokal) return zeige('spiel');   // die Runde kommt gleich – so lange weiter Zielscheibe
     $('lobby-text').textContent = 'Gleich geht\'s los …';
     $('lobby-countdown').hidden = true;
     return zeige('lobby');
   }
-  // Lobby
-  if (z.netz) beendeSpiel();
+  // Lobby = Warteraum mit Zielscheibe (auch nach jeder Runde)
+  if (z.netz && !z.netz.lokal) beendeSpiel();
   zeigeLobby();
-  zeige('lobby');
+  if (z.netz?.lokal) return zeige('spiel');
+  zeige('lobby');   // kurz, bis die Zielscheibe aufgebaut ist
+  starteUebung();
+}
+
+/** Was passiert gerade in der Lobby? (für Warteraum-Leiste und Lobby-Seite) */
+function warteText() {
+  const i = z.info;
+  if (!i) return '';
+  if (i.zustand === 'spiel') return 'Gleich geht\'s los …';
+  const sek = (ziel) => Math.max(1, Math.ceil((ziel - performance.now()) / 1000));
+  // kurz halten: steht im Steuerpult (Handy quer: wenig Platz) und viele SuS sind keine Muttersprachler
+  if (z.countdownZiel !== null) {
+    const s = sek(z.countdownZiel);
+    return TEST || i.lobby >= 4 ? `▶ Start in ${s} s!` : `▶ Start in ${s} s · ${i.lobby} Personen`;
+  }
+  if (TEST) return 'Gleich geht es gegen die Computergegner.';
+  if (i.lobby <= 1 && z.cpuZiel !== null) return `⏳ Warten auf eine zweite Person – sonst in ${sek(z.cpuZiel)} s gegen den Computer`;
+  if (i.lobby <= 1) return '⏳ Warten auf eine zweite Person …';
+  return `⏳ ${i.lobby} Personen warten`;
 }
 
 function zeigeLobby() {
   const i = z.info;
   if (!i) return;
-  const andere = Math.max(0, i.lobby - 1);
-  const zeilen = [];
-  if (z.letzteRunde) zeilen.push(z.letzteRunde);
-  if (z.countdownZiel !== null) zeilen.push(TEST || i.lobby >= 4 ? 'Gleich startet eine Runde!' : `Gleich startet eine Runde! Mit Ihnen warten ${i.lobby} Personen – vielleicht kommen noch mehr dazu.`);
-  else if (TEST) zeilen.push('Gleich geht es gegen die Computergegner weiter.');
-  else if (andere === 0 && z.cpuZiel !== null) {
-    const s = Math.max(1, Math.ceil((z.cpuZiel - performance.now()) / 1000));
-    zeilen.push(`Sie warten auf eine zweite Person … Sonst spielen Sie in ${s} s gegen den Computer (CPU).`);
-  } else if (andere === 0) zeilen.push('Sie warten auf eine zweite Person …');
-  else zeilen.push(`Mit Ihnen warten ${i.lobby} Personen.`);
-  $('lobby-text').textContent = zeilen.join(' ');
+  const text = warteText();
+  $('lobby-text').textContent = [z.letzteRunde, text].filter(Boolean).join(' ');
   const cd = $('lobby-countdown');
   if (z.countdownZiel !== null) {
     cd.hidden = false;
     cd.textContent = String(Math.max(1, Math.ceil((z.countdownZiel - performance.now()) / 1000)));
   } else cd.hidden = true;
+  // Leiste im Warteraum (Zielscheibe)
+  const siege = i.siege === 1 ? '1 Sieg' : `${i.siege} Siege`;
+  $('warte-letzte').textContent = [z.letzteRunde, `🏆 ${siege} · 🎯 ${z.treffer} Treffer`].filter(Boolean).join(' · ');
+  $('warte-text').textContent = text;
+  $('warte-leiste').classList.toggle('gleich', z.countdownZiel !== null);
 }
 setInterval(() => {
-  if (!$('lobby').hidden) zeigeLobby();
+  if (!$('lobby').hidden || (z.netz?.lokal && !$('spielansicht').hidden)) zeigeLobby();
   if (!$('schloss').hidden) zeigePause();
 }, 200);
 
@@ -301,9 +325,17 @@ function zeige(ansicht) {
   $('rahmen').hidden = imSpiel;
   $('spielansicht').hidden = !imSpiel;
   for (const id of ['anmeldung', 'schloss', 'lobby', 'info']) $(id).hidden = id !== ansicht;
-  if (imSpiel) z.zeichner?.passeGroesseAn();
+  passeDrehungAn();
   zeigeVollbildKnoepfe();
   dreheQuer(imSpiel);
+}
+
+/** Hochformat im Spiel: Spielansicht um 90° gedreht zeigen (steht dann quer – das Handy wird von selbst gedreht).
+ *  Dreht der Browser mit (automatisches Drehen an), ist es echtes Querformat und die Drehung fällt weg. */
+function passeDrehungAn() {
+  const imSpiel = document.body.classList.contains('im-spiel');
+  document.body.classList.toggle('gedreht', imSpiel && window.innerHeight > window.innerWidth);
+  if (imSpiel) z.zeichner?.passeGroesseAn();
 }
 
 // --- Zuordnung: Sterbephasen ---------------------------------------------------------------
@@ -482,7 +514,7 @@ function starteBots(daten) {
   z.botLenker = new BotLenker(daten.bots, menschen, (e) => sende({ typ: 'e', s: daten.s, w: e.w, k: e.k, bot: e.nr }), daten.stufe);
 }
 
-// --- Überraschung und Übung (vor der ersten Lobby) --------------------------------------
+// --- Überraschung und Warteraum mit Zielscheibe --------------------------------------------
 
 /** Nach der Zuordnung: Aus der Handy-Übung wird das Spiel. */
 function enthuelle() {
@@ -493,45 +525,67 @@ function enthuelle() {
 }
 
 function zeigeUeberraschung() {
-  info('🎉', 'Überraschung!', 'Die Übung ist noch nicht zu Ende: Gleich treten Sie in einem Artillerie-Spiel gegen Ihre Mitschülerinnen und Mitschüler an. Wer die meisten Siege holt, gewinnt das Spiel!\n\nZuerst eine kurze Übung: Treffen Sie die Zielscheibe.', {
-    text: 'Zur Übung 🎯',
+  info('🎉', 'Überraschung!', 'Die Übung ist noch nicht zu Ende: Gleich treten Sie in einem Artillerie-Spiel gegen Ihre Mitschülerinnen und Mitschüler an. Wer die meisten Siege holt, gewinnt das Spiel!\n\n📱 Halten Sie Ihr Handy dafür quer.\n🎯 Bis die anderen da sind, schießen Sie auf eine Zielscheibe. Die Runde startet dann von selbst.', {
+    text: 'Los geht\'s 🎯',
     aktion: () => {
       vollbildAn();
+      sende({ typ: 'tutorial' });   // ab jetzt in der Lobby – die Zielscheibe ist der Warteraum
       starteUebung();
     },
   });
 }
 
+/** Zielscheibe im Warteraum (läuft nur auf dem Handy). Startet eine Runde, ersetzt sie die Zielscheibe. */
 async function starteUebung() {
-  if (z.netz?.lokal) return zeige('spiel');
+  if (z.netz) {
+    if (z.netz.lokal) zeige('spiel');
+    return;
+  }
   const bilder = await bilderLaden;
   if (!bilder) return info('⚠️', 'Bilder konnten nicht laden', 'Bitte Seite neu laden.');
+  // inzwischen eine Runde gestartet, das Spiel beendet oder die Person entfernt?
+  const i = z.info;
+  if (z.netz || (i && (i.phase === 'beendet' || !i.schloss || i.zustand === 'spiel'))) return;
   if (!z.zeichner) z.zeichner = new Zeichner($('spiel'), bilder, { namenPx: 8 });
   z.zeichner.eigeneNr = z.nr;
   const uebung = new Uebung({ nr: z.nr, name: z.name, steinTextur: steinTextur(bilder) });
   uebung.nachBild = (spiel) => z.zeichner.nachBild(spiel);
-  uebung.beiTreffer = () => setTimeout(() => sende({ typ: 'tutorial' }), 2500);
+  uebung.beiTreffer = () => {
+    z.treffer++;
+    sende({ typ: 'tutorial' });   // schadet nicht, falls „Los“ nicht angekommen ist
+    setTimeout(() => naechsteZielscheibe(uebung), 2500);
+  };
   z.netz = uebung;
   z.ergebnis = null;
-  z.rausGemeldet = true; // in der Übung gibt es kein „raus“
+  z.rausGemeldet = true; // an der Zielscheibe gibt es kein „raus“
   const p = uebung.ich;
-  $('partie-name').textContent = 'Übung';
+  $('partie-name').textContent = 'Zielscheibe';
   $('meine-farbe').textContent = `Sie sind ${FARBNAMEN[0]}`;
   $('meine-farbe').style.setProperty('--farbe', `rgb(${SPIELERFARBEN[0].join(',')})`);
   $('winkel').value = p.kanone;
   $('kraft').value = p.kraft;
+  zeigeLobby();
   zeige('spiel');
+}
+
+/** Nach einem Treffer (oder wenn der eigene Panzer kaputt ist): neue Zielscheibe – außer es läuft inzwischen eine Runde. */
+function naechsteZielscheibe(alt) {
+  if (z.netz !== alt) return;
+  z.netz = null;
+  starteUebung();
 }
 
 function beendeSpiel() {
   z.botLenker = null;
   $('uebung-hinweis').hidden = true;
+  $('warte-leiste').hidden = true;
   if (z.netz?.lokal) {
-    z.letzteRunde = z.netz.getroffen ? '🎯 Übung geschafft!' : '';
+    // Zielscheibe endet: „Letzte Runde“ bleibt, wie sie war
   } else if (z.netz) {
     const spiel = z.netz.spiel;
     const e = z.ergebnis;
-    if (e && e.sieger === z.nr) z.letzteRunde = '🏆 Letzte Runde gewonnen – +1 Sieg!';
+    if (z.netz.abgebrochen) z.letzteRunde = '👥 Jemand ist dazugekommen!';
+    else if (e && e.sieger === z.nr) z.letzteRunde = '🏆 Letzte Runde gewonnen – +1 Sieg!';
     else if (e?.name) z.letzteRunde = `Letzte Runde: ${e.name} hat gewonnen.`;
     else if (spiel.panzer.find((q) => q.nr === z.nr && !q.aktiv)) z.letzteRunde = '💥 Letzte Runde: Ihr Panzer wurde zerstört.';
     else z.letzteRunde = '';
@@ -578,6 +632,7 @@ function schleife(jetzt) {
 requestAnimationFrame(schleife);
 
 function aktualisiereAnzeige(spiel, jetzt) {
+  document.body.classList.toggle('uebt', !!z.netz?.lokal);   // Zielscheibe: kompakteres Steuerpult (CSS)
   const p = spiel.panzer.find((q) => q.nr === z.nr);
   const [kx, ky] = KANONE[Number($('winkel').value)];
   $('winkel-wert').textContent = `${Math.round(Math.atan2(-ky, kx) * (180 / Math.PI))}°`;
@@ -586,6 +641,7 @@ function aktualisiereAnzeige(spiel, jetzt) {
 
   if (z.netz?.lokal) return uebungsAnzeige(z.netz);
   $('uebung-hinweis').hidden = true;
+  $('warte-leiste').hidden = true;
   const vorStart = spiel.bild === 0;
   if (vorStart) {
     const sekunden = Math.max(0, Math.ceil((z.startZeit - performance.now()) / 1000));
@@ -627,12 +683,20 @@ function aktualisiereAnzeige(spiel, jetzt) {
 function uebungsAnzeige(u) {
   const s = u.spiel;
   $('salve-zahl').textContent = s.bilderBisSalve != null ? (s.bilderBisSalve / BILDER_PRO_SEKUNDE).toFixed(1).replace('.', ',') : '–';
+  $('warte-leiste').hidden = false;
   $('uebung-hinweis').hidden = u.getroffen;
-  $('uebung-hinweis').textContent = '🎯 Übung: Treffen Sie die Zielscheibe! ' + u.text;
+  $('uebung-hinweis').textContent = u.einschlaege ? u.text : '🎯 Treffen Sie die Zielscheibe! Alle 3 Sekunden wird geschossen.';
   $('uebung-hinweis').dataset.einschlaege = String(u.einschlaege);
   $('hinweis-vollbild').hidden = true;
-  if (u.getroffen) hinweis('🎯', 'Treffer!', 'Super! Gleich geht es in die Lobby – dann spielen Sie gegen die anderen.');
-  else $('spiel-hinweis').hidden = true;
+  if (u.getroffen) hinweis('🎯', 'Treffer!', 'Super! Gleich kommt die nächste Zielscheibe – bis die Runde startet.');
+  else if (!u.ich.aktiv) {
+    // eigener Schuss hat den eigenen Panzer zerstört: neue Zielscheibe statt festzuhängen
+    hinweis('💥', 'Eigener Panzer kaputt', 'Gleich kommt eine neue Zielscheibe.');
+    if (!u.neuGeplant) {
+      u.neuGeplant = true;
+      setTimeout(() => naechsteZielscheibe(u), 2500);
+    }
+  } else $('spiel-hinweis').hidden = true;
 }
 
 function hinweis(bild, titel, text) {
@@ -713,12 +777,15 @@ document.addEventListener('visibilitychange', () => {
   if (z.verbindung) halteWach();
 });
 document.addEventListener('pointerdown', () => z.verbindung && halteWach());
-window.addEventListener('resize', () => z.zeichner?.passeGroesseAn());
+window.addEventListener('resize', passeDrehungAn);
+window.addEventListener('orientationchange', () => setTimeout(passeDrehungAn, 150));
 
 // Testversion: noch einmal ganz von vorn (neue Anmeldung, Zuordnung von vorn)
-$('test-neu').addEventListener('click', () => {
-  speicher.loesche(SPEICHER);
-  location.reload();
-});
+for (const id of ['test-neu', 'test-neu-spiel']) {
+  $(id).addEventListener('click', () => {
+    speicher.loesche(SPEICHER);
+    location.reload();
+  });
+}
 
 start();
