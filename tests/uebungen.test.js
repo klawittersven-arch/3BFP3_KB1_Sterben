@@ -489,7 +489,7 @@ const fortschrittsServer = require('./server-nachbau');
     await sp(ID2).locator('.l-pille', { hasText: 'Paul F.' }).locator('.l-weg').click({ force: true });
     await page.waitForTimeout(400);
     pruefe(!(await namenIn(sp(ID2))).includes('Paul F.'), 'C: Name entfernt');
-    // Ziel: 12 sind mit allem fertig (in anderer Reihenfolge eingetragen) → Top 10 nach Uhrzeit, Pokal und Medaillen
+    // Ziel: 12 sind mit allem fertig (in anderer Reihenfolge eingetragen) → Top 10 nach Uhrzeit, Medaillen und 👍
     const t0 = new Date(2026, 11, 8, 13, 40).getTime();
     const fertige = ['Kemal', 'Anna W.', 'Peter B.', 'Julia R.', 'Max', 'Nora', 'Ole K.', 'Ida M.', 'Sara', 'Leon', 'Emma S.', 'Tom'];
     const minute = { 'Peter B.': 1, 'Anna W.': 4, 'Kemal': 5, 'Julia R.': 7, 'Max': 8, 'Nora': 9, 'Ole K.': 11, 'Ida M.': 12, 'Sara': 14, 'Leon': 18, 'Emma S.': 20, 'Tom': 21 };
@@ -505,15 +505,15 @@ const fortschrittsServer = require('./server-nachbau');
     const ok10 = rang.length === 10 && rang[0].includes('Peter B.') && rang[0].includes('13:41') && rang[1].includes('Anna W.') && rang[9].includes('Emma S.');
     pruefe(ok10, 'C: Ziel: Top 10 in der Reihenfolge des Fertigwerdens (Uhrzeit), Durchgeklickte (⚠) dahinter: ' + rang.map(x => x.replace(/\s+/g, ' ')).join(' | '));
     const preise = await page.locator('.l-rang .l-preis').allInnerTexts();
-    pruefe(preise[0] === '🏆' && preise[1] === '🥇' && preise[2] === '🥈' && preise[3] === '🥉' && preise[4] === '👍' && preise[5] === '', 'C: Platz 1 Pokal, 2–4 Gold/Silber/Bronze, Platz 5 👍, ab 6 ohne');
+    pruefe(preise[0] === '🥇' && preise[1] === '🥈' && preise[2] === '🥉' && preise[3] === '👍' && preise[4] === '' && preise[5] === '', 'C: Platz 1–3 Gold/Silber/Bronze, Platz 4 👍, ab 5 ohne');
     pruefe((await page.locator('.l-auch').innerText()).includes('Tom, Max ⚠'), 'C: ab Platz 11 „Auch fertig: …“ ohne Platz (Durchgeklickte am Ende)');
     pruefe(await page.locator('.l-rang .l-platz', { hasText: 'Max' }).count() === 0, 'C: Durchgeklickter (⚠) nicht unter den ersten 10');
     // „Keine Medaille“: Namen antippen → ⛔, die Plätze rücken nach; nochmal antippen hebt es auf
     await page.locator('.l-rang .l-name-knopf', { hasText: 'Peter B.' }).click();
     await page.waitForTimeout(300);
     let rangN = await page.locator('.l-rang .l-platz').allInnerTexts();
-    pruefe(rangN[0].includes('Anna W.') && (await page.locator('.l-rang .l-preis').first().innerText()) === '🏆' &&
-      (await page.locator('.l-auch').innerText()).includes('⛔ Peter B.'), 'C: ⛔ Peter B. – Anna W. rückt auf Platz 1 (🏆)');
+    pruefe(rangN[0].includes('Anna W.') && (await page.locator('.l-rang .l-preis').first().innerText()) === '🥇' &&
+      (await page.locator('.l-auch').innerText()).includes('⛔ Peter B.'), 'C: ⛔ Peter B. – Anna W. rückt auf Platz 1 (🥇)');
     await page.locator('.l-auch .l-name-knopf', { hasText: 'Peter B.' }).click();
     await page.waitForTimeout(300);
     rangN = await page.locator('.l-rang .l-platz').allInnerTexts();
@@ -526,12 +526,12 @@ const fortschrittsServer = require('./server-nachbau');
     pruefe(await sg.isVisible() && await sg.locator('.l-verdeckt').count() === 4, 'C: Siegerehrung öffnet sich, Plätze 1–4 verdeckt');
     pruefe((await page.locator('#l-s-weiter').innerText()).includes('Platz 4'), 'C: zuerst Platz 4 aufdecken');
     await page.keyboard.press('Space');
-    pruefe(!(await sg.locator('[data-platz="4"]').getAttribute('class')).includes('l-verdeckt') && (await sg.locator('[data-platz="4"]').innerText()).includes('Julia R.'), 'C: Platz 4 (Julia R., Bronze) aufgedeckt');
+    pruefe(!(await sg.locator('[data-platz="4"]').getAttribute('class')).includes('l-verdeckt') && (await sg.locator('[data-platz="4"]').innerText()).includes('Julia R.'), 'C: Platz 4 (Julia R., 👍) aufgedeckt');
     await page.keyboard.press('ArrowRight'); await page.keyboard.press('ArrowRight');
     pruefe(await sg.locator('.l-verdeckt').count() === 1 && (await sg.locator('.l-stufe-2').innerText()).includes('Anna W.'), 'C: Platz 3 und 2 aufgedeckt, Platz 1 noch verdeckt');
     await page.click('#l-s-weiter');
     await page.waitForTimeout(300);
-    pruefe(await sg.locator('.l-verdeckt').count() === 0 && (await sg.locator('.l-stufe-1 .l-s-name').innerText()) === 'Peter B.' && (await sg.locator('.l-stufe-1 .l-s-preis').innerText()) === '🏆', 'C: Platz 1 mit Pokal: Peter B.');
+    pruefe(await sg.locator('.l-verdeckt').count() === 0 && (await sg.locator('.l-stufe-1 .l-s-name').innerText()) === 'Peter B.' && (await sg.locator('.l-stufe-1 .l-s-preis').innerText()) === '🥇', 'C: Platz 1 mit Goldmedaille: Peter B.');
     pruefe(await page.locator('#l-s-weiter').isHidden(), 'C: danach kein Aufdecken-Knopf mehr');
     await page.screenshot({ path: path.join(__dirname, 'lehrer-siegerehrung.png') });
     await page.keyboard.press('Escape');

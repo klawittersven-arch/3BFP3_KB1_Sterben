@@ -250,8 +250,8 @@ function zeigePhase() {
   if (i.phase === 'beendet') {
     beendeSpiel();
     const siege = i.siege === 1 ? '1 Sieg' : i.siege ? `${i.siege} Siege` : 'keinen Sieg';
-    if (i.platz === 1) return info('🏆', 'Sie haben gewonnen!', `Platz 1 mit ${siege}. Glückwunsch! Schauen Sie auf den Beamer.`);
-    if (i.platz) return info(['', '🏆', '🥇', '🥈', '🥉', '👍'][i.platz] || '🎉', `Platz ${i.platz}`, `Sie haben ${siege}. Schauen Sie auf den Beamer.`);
+    if (i.platz === 1) return info('🥇', 'Sie haben gewonnen!', `Platz 1 mit ${siege}. Glückwunsch! Schauen Sie auf den Beamer.`);
+    if (i.platz) return info(['', '🥇', '🥈', '🥉', '👍'][i.platz] || '🎉', `Platz ${i.platz}`, `Sie haben ${siege}. Schauen Sie auf den Beamer.`);
     return info('🏁', 'Das Spiel ist beendet', i.siege ? `Sie haben ${siege}. Schauen Sie auf den Beamer.` : 'Schauen Sie auf den Beamer – wer hat gewonnen?');
   }
   if (i.zustand === 'spiel') {

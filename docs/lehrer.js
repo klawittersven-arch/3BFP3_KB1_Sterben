@@ -96,7 +96,7 @@
   // ---------- Anzeige ----------
   // Jede Person steht nur EINMAL am Beamer: bei der Übung, an der sie gerade arbeitet.
   // Wer alle Übungen fertig hat, steht in der Spalte „Ziel“ – in der Reihenfolge des Fertigwerdens (Top 10).
-  var PREISE = ['🏆', '🥇', '🥈', '🥉', '👍'];   // Platz 1 Pokal, Platz 2–4 Medaillen, Platz 5 Daumen hoch (⚠ und ⛔ bekommen keins)
+  var PREISE = ['🥇', '🥈', '🥉', '👍'];   // Platz 1–3 Gold/Silber/Bronze, Platz 4 Daumen hoch, danach keins (⚠ und ⛔ bekommen keins)
   // „Keine Medaille“: Namen im Ziel antippen → ⛔ (z. B. QR-Code zu früh gescannt). Bleibt, auch wenn die Person
   // am Handy neu lädt (gemerkt nach Name, nur in diesem Browser, höchstens 12 Stunden; „Liste leeren“ hebt alles auf).
   var SPERR_SCHL = 'keine-medaille:' + raum;
@@ -417,7 +417,7 @@
       '<button type="button" class="l-knopf l-zweit" id="l-leeren">Liste leeren (neue Stunde)</button> ' +
       '<button type="button" class="l-knopf l-zweit" id="l-schluessel">Schlüssel ändern</button>' +
       '<p class="l-hinweis">Namen und Fortschritt werden nach spätestens 12 Stunden automatisch gelöscht. ' +
-      'Jeder Name steht nur bei der Übung, an der die Person gerade arbeitet. ⚠ = fertig, aber beim ersten Versuch zu oft falsch (durchgeklickt?). 🏆 🥇 🥈 🥉 👍 = Platz 1 bis 5 im Ziel (nicht bei ⚠) · Namen im Ziel antippen = ⛔ keine Medaille (z. B. zu früh gescannt).</p>';
+      'Jeder Name steht nur bei der Übung, an der die Person gerade arbeitet. ⚠ = fertig, aber beim ersten Versuch zu oft falsch (durchgeklickt?). 🥇 🥈 🥉 👍 = Platz 1 bis 4 im Ziel (nicht bei ⚠) · Namen im Ziel antippen = ⛔ keine Medaille (z. B. zu früh gescannt).</p>';
     document.getElementById('l-sieger').addEventListener('click', siegerehrung);
     document.getElementById('l-leeren').addEventListener('click', function () {
       if (!window.confirm('Alle Namen und Fortschritte für dieses Arbeitsblatt löschen?')) return;
